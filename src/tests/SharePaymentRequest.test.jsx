@@ -1,0 +1,124 @@
+import { screen, waitFor } from '@testing-library/react';
+import { renderWithProviders, seedStorage, userEvent } from './testUtils';
+import SharePaymentRequest from '../components/payment/SharePaymentRequest';
+
+const INVOICE = {
+  id: 'INV-1001',
+  customerId: 'C1',
+  total: 1500,
+  dueDate: '2026-12-31',
+  status: 'PENDING',
+};
+
+const CUSTOMER_FULL = {
+  id: 'C1',
+  name: 'Riya Sharma',
+  email: 'riya@example.com',
+  phone: '9876543210',
+};
+
+const CUSTOMER_MISSING = {
+  id: 'C1',
+  name: 'Ghost User',
+  email: 'not-an-email',
+  phone: '123',
+};
+
+function setup({ customer = CUSTOMER_FULL, amountDue = 1500 } = {}) {
+  seedStorage({
+    invoices: [INVOICE],
+    customers: [customer],
+    payments: [],
+    business: { name: 'TestCo', upiId: 'testco@upi' },
+  });
+
+  return renderWithProviders(
+    <SharePaymentRequest
+      invoiceId="INV-1001"
+      amountDue={amountDue}
+      customer={customer}
+      dueDate="2026-12-31"
+    />
+  );
+}
+
+describe('SharePaymentRequest', () => {
+  test('renders WhatsApp link, Email link, and Copy button', () => {
+    setup();
+    expect(screen.getByRole('link', { name: /whatsapp/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /email/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /copy message/i })).toBeInTheDocument();
+  });
+
+  test('WhatsApp link has correct href with phone number', () => {
+    setup();
+    const link = screen.getByRole('link', { name: /whatsapp/i });
+    expect(link.href).toMatch(/wa\.me\/919876543210/);
+  });
+
+  test('Email link has correct mailto href with recipient', () => {
+    setup();
+    const link = screen.getByRole('link', { name: /email/i });
+    expect(link.href).toMatch(/mailto:riya@example\.com/);
+  });
+
+  test('phone hint appears when customer has no valid phone', () => {
+    setup({ customer: CUSTOMER_MISSING });
+    expect(screen.getByText(/no valid phone/i)).toBeInTheDocument();
+  });
+
+  test('email hint appears when customer has no valid email', () => {
+    setup({ customer: CUSTOMER_MISSING });
+    expect(screen.getByText(/no valid email/i)).toBeInTheDocument();
+  });
+
+  test('no hints when customer has valid phone and email', () => {
+    setup();
+    expect(screen.queryByText(/no valid phone/i)).toBeNull();
+    expect(screen.queryByText(/no valid email/i)).toBeNull();
+  });
+
+  test('copy success: shows success toast', async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: jest.fn().mockResolvedValue(undefined) },
+      configurable: true,
+    });
+
+    setup();
+    await user.click(screen.getByRole('button', { name: /copy message/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/copied to clipboard/i)).toBeInTheDocument();
+    });
+    // No fallback textarea
+    expect(screen.queryByRole('textbox')).toBeNull();
+  });
+
+  test('copy failure: shows error toast and fallback textarea', async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: jest.fn().mockRejectedValue(new Error('denied')) },
+      configurable: true,
+    });
+
+    setup();
+    await user.click(screen.getByRole('button', { name: /copy message/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/could not copy/i)).toBeInTheDocument();
+    });
+    expect(screen.getByRole('textbox', { name: /payment request message/i })).toBeInTheDocument();
+  });
+
+  test('renders nothing when amountDue is 0', () => {
+    setup({ amountDue: 0 });
+    // The share card title must not appear
+    expect(screen.queryByText(/share payment request/i)).toBeNull();
+  });
+
+  test('renders nothing when amountDue is negative', () => {
+    setup({ amountDue: -100 });
+    expect(screen.queryByText(/share payment request/i)).toBeNull();
+  });
+});

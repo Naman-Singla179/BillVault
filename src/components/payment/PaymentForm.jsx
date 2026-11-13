@@ -4,6 +4,7 @@ import { formatInvoiceId, calculateTotalPaid } from "../../utils/paymentUtils";
 import { useApp } from "../../context/AppContext";
 import { useToast } from "../../context/ToastContext";
 import UpiQrCode from "./UpiQrCode";
+import SharePaymentRequest from "./SharePaymentRequest";
 
 function PaymentForm({ onPaymentAdded }) {
   const location = useLocation();
@@ -243,6 +244,15 @@ function PaymentForm({ onPaymentAdded }) {
           </h4>
           <UpiQrCode amount={qrAmount} invoiceId={qrInvoiceId} />
         </div>
+      )}
+
+      {selectedInvoice && currentInvoice && (
+        <SharePaymentRequest
+          invoiceId={qrInvoiceId}
+          amountDue={invoiceRemaining}
+          customer={customers.find((c) => String(c.id) === String(currentInvoice.customerId))}
+          dueDate={currentInvoice.dueDate}
+        />
       )}
 
       <div className="form-actions">
