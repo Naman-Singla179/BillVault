@@ -15,7 +15,6 @@ import {
   getPayments,
   savePayments,
   getProducts,
-  saveProducts,
   getBusiness,
   saveBusiness,
   getSettings,
@@ -80,23 +79,6 @@ function updatePayment(id, data) {
 
 function deletePayment(id) {
   savePayments(getPayments().filter((p) => !sameId(p.id, id)));
-}
-
-// ---- Products ----
-function addProduct(data) {
-  const product = { id: `PRD${Date.now()}`, ...data };
-  saveProducts([...getProducts(), product]);
-  return product;
-}
-
-function updateProduct(id, data) {
-  saveProducts(
-    getProducts().map((p) => (sameId(p.id, id) ? { ...p, ...data } : p))
-  );
-}
-
-function deleteProduct(id) {
-  saveProducts(getProducts().filter((p) => !sameId(p.id, id)));
 }
 
 // ---- Business profile and settings ----
@@ -216,9 +198,8 @@ export function AppProvider({ children }) {
       addPayment,
       updatePayment,
       deletePayment,
-      addProduct,
-      updateProduct,
-      deleteProduct,
+      // Products are mutated exclusively through the Redux slice (ProductsPage,
+      // CreateInvoice). AppContext.products is a read-only localStorage mirror.
       setBusinessProfile,
       updateSettings,
     }),

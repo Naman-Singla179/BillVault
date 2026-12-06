@@ -1,9 +1,11 @@
 /* eslint-disable react-refresh/only-export-components */
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { Provider } from 'react-redux';
 import userEvent from '@testing-library/user-event';
 import { ToastProvider } from '../context/ToastContext';
 import { AppProvider } from '../context/AppContext';
+import { store } from '../store';
 import {
   saveCustomers,
   saveInvoices,
@@ -16,14 +18,15 @@ import {
 export function renderWithProviders(ui, { route = '/', ...renderOptions } = {}) {
   function Wrapper({ children }) {
     return (
-      /* Redux <Provider store={store}> will go here once Lakshman's store exists */
-      <MemoryRouter initialEntries={[route]}>
-        <ToastProvider>
-          <AppProvider>
-            {children}
-          </AppProvider>
-        </ToastProvider>
-      </MemoryRouter>
+      <Provider store={store}>
+        <MemoryRouter initialEntries={[route]}>
+          <ToastProvider>
+            <AppProvider>
+              {children}
+            </AppProvider>
+          </ToastProvider>
+        </MemoryRouter>
+      </Provider>
     );
   }
 
