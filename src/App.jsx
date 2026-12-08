@@ -4,6 +4,7 @@ import ErrorBoundary from './components/common/ErrorBoundary'
 import PageLayout from './components/layout/PageLayout'
 import DashboardPage from './pages/DashboardPage'
 import NotFoundPage from './pages/NotFoundPage'
+import PayLinkPage from './pages/PayLinkPage'
 
 import CustomersPage from './pages/CustomersPage'
 import CustomerDetailsPage from './pages/CustomerDetailsPage'
@@ -38,6 +39,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/pay" element={<RouteGuard><PayLinkPage /></RouteGuard>} />
         <Route element={<PageLayout profile={businessProfile} />}>
           <Route
             path="dashboard"

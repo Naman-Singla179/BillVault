@@ -85,6 +85,53 @@ export function buildUpiLink({ upiId, name, amount, note } = {}) {
 }
 
 /**
+ * Build a public web pay-page URL that works cleanly across WhatsApp, email, and SMS.
+ * Returns null if the UPI ID or amount is invalid or no origin is available.
+ */
+export function buildPayPageUrl({ upiId, name, amount, note, origin } = {}) {
+  if (!isValidUpiId(upiId)) return null;
+
+  const num = Number(amount);
+  if (
+    amount === '' ||
+    amount === null ||
+    amount === undefined ||
+    !Number.isFinite(num) ||
+    num <= 0
+  ) {
+    return null;
+  }
+
+  const rounded = Math.round(num * 100) / 100;
+  if (rounded <= 0) return null;
+
+  let baseOrigin = '';
+  if (origin !== undefined) {
+    baseOrigin = origin === null ? '' : String(origin).trim();
+  } else if (
+    typeof window !== 'undefined' &&
+    window.location &&
+    window.location.origin &&
+    window.location.origin !== 'null'
+  ) {
+    baseOrigin = window.location.origin;
+  }
+  baseOrigin = baseOrigin.replace(/\/+$/, '');
+  if (!baseOrigin) return null;
+
+  const pa = upiId.trim();
+  const pn = name ? String(name).trim().slice(0, 60) : '';
+  const tn = note ? String(note).trim().slice(0, 50) : '';
+
+  const params = [`pa=${encodeURIComponent(pa)}`];
+  if (pn) params.push(`pn=${encodeURIComponent(pn)}`);
+  params.push(`am=${rounded.toFixed(2)}`);
+  if (tn) params.push(`tn=${encodeURIComponent(tn)}`);
+
+  return `${baseOrigin}/pay?${params.join('&')}`;
+}
+
+/**
  * Build a short, polite plain-text payment request message.
  */
 export function buildPaymentMessage({
@@ -94,7 +141,9 @@ export function buildPaymentMessage({
   dueDate,
   businessName,
   upiId,
-  upiLink,
+  payPageUrl,
+  payUrl,
+  origin,
 } = {}) {
   const lines = [];
 
@@ -114,10 +163,10 @@ export function buildPaymentMessage({
   }
   if (dueDate) lines.push(`Due Date: ${dueDate}`);
 
-  if (upiId && isValidUpiId(upiId)) {
+  const validUpi = upiId && isValidUpiId(upiId) ? upiId.trim() : '';
+  if (validUpi) {
     lines.push('');
-    lines.push(`UPI ID: ${upiId}`);
-    if (upiLink) lines.push(`Pay Link: ${upiLink}`);
+    lines.push(`UPI ID: ${validUpi}`);
   }
 
   lines.push('');
@@ -125,6 +174,28 @@ export function buildPaymentMessage({
   lines.push('');
   if (businessName) lines.push(`Thank you,\n${businessName}`);
   else lines.push('Thank you.');
+
+  const providedUrl = payPageUrl !== undefined ? payPageUrl : payUrl;
+  let resolvedPayUrl = null;
+  if (providedUrl !== undefined) {
+    resolvedPayUrl =
+      typeof providedUrl === 'string' && /^https?:\/\//i.test(providedUrl.trim())
+        ? providedUrl.trim()
+        : null;
+  } else if (validUpi) {
+    resolvedPayUrl = buildPayPageUrl({
+      upiId: validUpi,
+      name: businessName,
+      amount: amountDue,
+      note: invoiceId ? `Invoice ${invoiceId}` : '',
+      origin,
+    });
+  }
+
+  if (resolvedPayUrl) {
+    lines.push('');
+    lines.push(`Pay here: ${resolvedPayUrl}`);
+  }
 
   return lines.join('\n');
 }
@@ -158,4 +229,23 @@ export function buildMailtoUrl(email, subject, body) {
     return `mailto:${email.trim()}${qs}`;
   }
   return `mailto:${qs}`;
+}
+
+/**
+ * Build a Gmail web compose URL.
+ * Includes `to` only when email is valid so browser users without a default
+ * mail app can still compose a message in Gmail.
+ */
+export function buildGmailComposeUrl(email, subject, body) {
+  const params = ['view=cm', 'fs=1'];
+  if (isValidEmail(email)) {
+    params.push(`to=${encodeURIComponent(email.trim())}`);
+  }
+  if (subject) {
+    params.push(`su=${encodeURIComponent(subject)}`);
+  }
+  if (body) {
+    params.push(`body=${encodeURIComponent(body)}`);
+  }
+  return `https://mail.google.com/mail/?${params.join('&')}`;
 }

@@ -4,8 +4,11 @@ import {
   normalizePhone,
   formatMoney,
   buildUpiLink,
+  buildPayPageUrl,
+  buildPaymentMessage,
   buildWhatsAppUrl,
   buildMailtoUrl,
+  buildGmailComposeUrl,
 } from '../utils/shareUtils';
 
 // ── isValidUpiId ─────────────────────────────────────────────────────────────
@@ -197,6 +200,151 @@ describe('buildMailtoUrl', () => {
     const url = buildMailtoUrl('a@b.com', 'Hello World', 'Pay ₹100');
     expect(url).toContain(encodeURIComponent('Hello World'));
     expect(url).toContain(encodeURIComponent('Pay ₹100'));
+  });
+});
+
+// ── buildPayPageUrl ───────────────────────────────────────────────────────────
+describe('buildPayPageUrl', () => {
+  test('valid inputs with explicit origin produce encoded /pay URL', () => {
+    const url = buildPayPageUrl({
+      upiId: 'test@okicici',
+      name: 'Sharma Traders',
+      amount: 295,
+      note: 'Invoice INV-0001',
+      origin: 'https://billvault.example',
+    });
+    expect(url).toBe(
+      'https://billvault.example/pay?pa=test%40okicici&pn=Sharma%20Traders&am=295.00&tn=Invoice%20INV-0001'
+    );
+  });
+
+  test('encodes spaces and special characters safely', () => {
+    const url = buildPayPageUrl({
+      upiId: 'a.b-c@upi',
+      name: 'R&D Goods & Co',
+      amount: 125.5,
+      note: 'Inv #10 / 2026 & Tax',
+      origin: 'https://pay.test/',
+    });
+    expect(url).toMatch(/^https:\/\/pay\.test\/pay\?/);
+    const parsed = new URL(url);
+    expect(parsed.pathname).toBe('/pay');
+    expect(parsed.searchParams.get('pa')).toBe('a.b-c@upi');
+    expect(parsed.searchParams.get('pn')).toBe('R&D Goods & Co');
+    expect(parsed.searchParams.get('am')).toBe('125.50');
+    expect(parsed.searchParams.get('tn')).toBe('Inv #10 / 2026 & Tax');
+  });
+
+  test('defaults origin to window.location.origin when omitted', () => {
+    const url = buildPayPageUrl({
+      upiId: 'x@y',
+      name: 'Test',
+      amount: 100,
+    });
+    expect(url).toBe(`${window.location.origin}/pay?pa=x%40y&pn=Test&am=100.00`);
+  });
+
+  test('returns null when origin is empty/null, UPI ID is invalid, or amount is invalid', () => {
+    expect(
+      buildPayPageUrl({ upiId: 'x@y', amount: 100, origin: '' })
+    ).toBeNull();
+    expect(
+      buildPayPageUrl({ upiId: 'x@y', amount: 100, origin: null })
+    ).toBeNull();
+    expect(
+      buildPayPageUrl({ upiId: 'not-valid', amount: 100, origin: 'https://x.com' })
+    ).toBeNull();
+    expect(
+      buildPayPageUrl({ upiId: 'x@y', amount: 0, origin: 'https://x.com' })
+    ).toBeNull();
+    expect(
+      buildPayPageUrl({ upiId: 'x@y', amount: -50, origin: 'https://x.com' })
+    ).toBeNull();
+    expect(
+      buildPayPageUrl({ upiId: 'x@y', amount: 'abc', origin: 'https://x.com' })
+    ).toBeNull();
+  });
+});
+
+// ── buildPaymentMessage ───────────────────────────────────────────────────────
+describe('buildPaymentMessage', () => {
+  test('contains https pay link, UPI ID, and amount, and contains no upi:// link', () => {
+    const msg = buildPaymentMessage({
+      customerName: 'Riya Sharma',
+      invoiceId: 'INV-0001',
+      amountDue: 1500,
+      dueDate: '2026-12-31',
+      businessName: 'Sharma Traders',
+      upiId: 'sharma@okicici',
+      origin: 'https://billvault.example',
+    });
+
+    expect(msg).toContain('Dear Riya Sharma,');
+    expect(msg).toContain('Amount Due: ₹1500.00');
+    expect(msg).toContain('UPI ID: sharma@okicici');
+    expect(msg).toContain(
+      'Pay here: https://billvault.example/pay?pa=sharma%40okicici&pn=Sharma%20Traders&am=1500.00&tn=Invoice%20INV-0001'
+    );
+    expect(msg.endsWith(
+      'Pay here: https://billvault.example/pay?pa=sharma%40okicici&pn=Sharma%20Traders&am=1500.00&tn=Invoice%20INV-0001'
+    )).toBe(true);
+    expect(msg).not.toContain('upi://');
+  });
+
+  test('omits Pay here line when the pay page URL cannot be built and keeps the rest', () => {
+    const msg = buildPaymentMessage({
+      customerName: 'Riya Sharma',
+      invoiceId: 'INV-0001',
+      amountDue: 1500,
+      businessName: 'Sharma Traders',
+      upiId: 'bad-upi',
+      origin: 'https://billvault.example',
+    });
+
+    expect(msg).toContain('Dear Riya Sharma,');
+    expect(msg).toContain('Amount Due: ₹1500.00');
+    expect(msg).toContain('Thank you,\nSharma Traders');
+    expect(msg).not.toContain('Pay here:');
+    expect(msg).not.toContain('upi://');
+
+    const msgExplicitNull = buildPaymentMessage({
+      customerName: 'Riya Sharma',
+      invoiceId: 'INV-0001',
+      amountDue: 1500,
+      businessName: 'Sharma Traders',
+      upiId: 'sharma@okicici',
+      payPageUrl: null,
+    });
+    expect(msgExplicitNull).toContain('UPI ID: sharma@okicici');
+    expect(msgExplicitNull).toContain('Amount Due: ₹1500.00');
+    expect(msgExplicitNull).not.toContain('Pay here:');
+    expect(msgExplicitNull).not.toContain('upi://');
+  });
+});
+
+// ── buildGmailComposeUrl ──────────────────────────────────────────────────────
+describe('buildGmailComposeUrl', () => {
+  test('includes encoded to, su, and body when email is valid', () => {
+    const url = buildGmailComposeUrl(
+      'riya@example.com',
+      'Payment Request – INV-1',
+      'Pay ₹100 & thanks'
+    );
+    expect(url).toMatch(/^https:\/\/mail\.google\.com\/mail\/\?view=cm&fs=1/);
+    expect(url).toContain('to=riya%40example.com');
+    expect(url).toContain(`su=${encodeURIComponent('Payment Request – INV-1')}`);
+    expect(url).toContain(`body=${encodeURIComponent('Pay ₹100 & thanks')}`);
+  });
+
+  test('omits "to" when email is missing or invalid', () => {
+    const urlInvalid = buildGmailComposeUrl('notvalid', 'Subject', 'Body here');
+    expect(urlInvalid).toMatch(/^https:\/\/mail\.google\.com\/mail\/\?view=cm&fs=1/);
+    expect(urlInvalid).not.toContain('&to=');
+    expect(urlInvalid).toContain('su=Subject');
+    expect(urlInvalid).toContain('body=Body%20here');
+
+    const urlNull = buildGmailComposeUrl(null, 'Sub', 'Bod');
+    expect(urlNull).not.toContain('&to=');
   });
 });
 

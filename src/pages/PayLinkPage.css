@@ -1,0 +1,147 @@
+.pay-link-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.pay-link-wrap {
+  width: 100%;
+  max-width: 440px;
+}
+
+.pay-link-card {
+  padding: 28px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.pay-link-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pay-link-brand {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgb(217, 164, 65);
+}
+
+.pay-link-payee {
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.pay-link-note {
+  font-size: 14px;
+  color: rgb(154, 161, 175);
+}
+
+.pay-link-amount {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  color: rgb(233, 234, 238);
+  letter-spacing: -0.02em;
+}
+
+.pay-link-primary-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.pay-link-pay-btn {
+  width: 100%;
+  justify-content: center;
+  text-decoration: none;
+  padding: 12px 18px;
+  font-size: 15px;
+}
+
+.pay-link-hint {
+  font-size: 12px;
+  color: rgb(154, 161, 175);
+  line-height: 1.45;
+}
+
+.pay-link-upi-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: rgb(20, 23, 30);
+  border: 1px solid rgb(51, 57, 71);
+  text-align: left;
+  flex-wrap: wrap;
+}
+
+.pay-link-upi-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pay-link-upi-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgb(154, 161, 175);
+}
+
+.pay-link-upi-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgb(233, 234, 238);
+  word-break: break-all;
+}
+
+.pay-link-copy-btn {
+  flex-shrink: 0;
+}
+
+.pay-link-manual-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+
+.pay-link-manual-hint {
+  font-size: 12px;
+  color: rgb(229, 72, 77);
+}
+
+.pay-link-manual-input {
+  width: 100%;
+  background: rgb(20, 23, 30);
+  border: 1px solid rgb(51, 57, 71);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 13px;
+  color: rgb(233, 234, 238);
+}
+
+.pay-link-qr-section {
+  border-top: 1px solid rgb(38, 43, 54);
+  padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.pay-link-qr-hint {
+  font-size: 13px;
+  color: rgb(154, 161, 175);
+}

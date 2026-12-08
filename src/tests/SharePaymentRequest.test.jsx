@@ -121,4 +121,49 @@ describe('SharePaymentRequest', () => {
     setup({ amountDue: -100 });
     expect(screen.queryByText(/share payment request/i)).toBeNull();
   });
+
+  test('Email anchor has no target="_blank", Gmail link uses mail.google.com, and preview shows web pay link', async () => {
+    const user = userEvent.setup();
+    const writeText = jest.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+
+    setup();
+
+    const emailLink = screen.getByRole('link', { name: /^email$/i });
+    expect(emailLink).not.toHaveAttribute('target', '_blank');
+
+    const gmailLink = screen.getByRole('link', { name: /^gmail$/i });
+    expect(gmailLink).toHaveAttribute('target', '_blank');
+    expect(gmailLink).toHaveAttribute('rel', expect.stringContaining('noopener'));
+    const gmailUrl = new URL(gmailLink.href);
+    expect(gmailUrl.host).toBe('mail.google.com');
+    expect(gmailUrl.searchParams.get('to')).toBe('riya@example.com');
+    expect(gmailUrl.searchParams.get('body')).toContain('/pay?pa=testco%40upi');
+    expect(gmailUrl.searchParams.get('body')).not.toContain('upi://');
+
+    expect(
+      screen.getByText(/nothing opened\? use gmail or copy message\./i)
+    ).toBeInTheDocument();
+
+    const payLine = screen.getByText(/Pay here: https?:\/\/.+\/pay\?pa=testco%40upi/);
+    expect(payLine).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /copy message/i }));
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const copiedText = writeText.mock.calls[0][0];
+    expect(copiedText).toMatch(/Pay here: https?:\/\/.+\/pay\?pa=testco%40upi/);
+    expect(copiedText).not.toContain('upi://');
+  });
+
+  test('Gmail link omits "to" parameter when customer email is invalid', () => {
+    setup({ customer: CUSTOMER_MISSING });
+
+    const gmailLink = screen.getByRole('link', { name: /^gmail$/i });
+    const gmailUrl = new URL(gmailLink.href);
+    expect(gmailUrl.host).toBe('mail.google.com');
+    expect(gmailUrl.searchParams.has('to')).toBe(false);
+  });
 });

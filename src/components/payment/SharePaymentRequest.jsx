@@ -5,7 +5,8 @@ import {
   buildPaymentMessage,
   buildWhatsAppUrl,
   buildMailtoUrl,
-  buildUpiLink,
+  buildGmailComposeUrl,
+  buildPayPageUrl,
   isValidEmail,
   normalizePhone,
 } from '../../utils/shareUtils';
@@ -24,27 +25,29 @@ function SharePaymentRequest({ invoiceId, amountDue, customer, dueDate }) {
   const businessName = businessProfile?.name || '';
   const upiId = (businessProfile?.upiId || '').trim();
 
-  const upiLink = buildUpiLink({
+  const formattedInvoiceId = formatInvoiceId(invoiceId);
+  const payPageUrl = buildPayPageUrl({
     upiId,
     name: businessName,
     amount: amountDue,
-    note: 'Invoice ' + (invoiceId || ''),
+    note: formattedInvoiceId ? `Invoice ${formattedInvoiceId}` : '',
   });
 
   const message = buildPaymentMessage({
     customerName: customer?.name,
-    invoiceId: formatInvoiceId(invoiceId),
+    invoiceId: formattedInvoiceId,
     amountDue,
     dueDate,
     businessName,
     upiId: upiId || undefined,
-    upiLink: upiLink || undefined,
+    payPageUrl: payPageUrl || null,
   });
 
   const whatsAppHref = buildWhatsAppUrl(customer?.phone, message);
 
-  const emailSubject = `Payment Request${invoiceId ? ' – Invoice ' + formatInvoiceId(invoiceId) : ''}`;
+  const emailSubject = `Payment Request${invoiceId ? ' – Invoice ' + formattedInvoiceId : ''}`;
   const emailHref = buildMailtoUrl(customer?.email, emailSubject, message);
+  const gmailHref = buildGmailComposeUrl(customer?.email, emailSubject, message);
 
   const phoneInvalid = !normalizePhone(customer?.phone);
   const emailInvalid = !isValidEmail(customer?.email);
@@ -64,7 +67,16 @@ function SharePaymentRequest({ invoiceId, amountDue, customer, dueDate }) {
     <div className="card share-request">
       <div className="share-request__title">Share Payment Request</div>
 
-      <div className="share-request__preview">{message.split('\n')[0]}</div>
+      <div className="share-request__preview">
+        {message.split('\n').map((line, index) => (
+          <div
+            key={index}
+            className={line ? 'share-request__preview-line' : 'share-request__preview-spacer'}
+          >
+            {line}
+          </div>
+        ))}
+      </div>
 
       <div className="share-request__actions">
         {/* WhatsApp */}
@@ -82,14 +94,25 @@ function SharePaymentRequest({ invoiceId, amountDue, customer, dueDate }) {
           )}
         </div>
 
-        {/* Email */}
+        {/* Email & Gmail */}
         <div className="share-request__action-group">
-          <a href={emailHref} className="btn btn-secondary">
-            Email
-          </a>
+          <div className="share-request__email-buttons">
+            <a href={emailHref} className="btn btn-secondary">
+              Email
+            </a>
+            <a
+              href={gmailHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary"
+            >
+              Gmail
+            </a>
+          </div>
           {emailInvalid && (
             <span className="share-request__hint">No valid email — fill recipient manually</span>
           )}
+          <span className="share-request__hint">Nothing opened? Use Gmail or Copy message.</span>
         </div>
 
         {/* Copy */}

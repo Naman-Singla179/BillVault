@@ -4,11 +4,24 @@ import { useApp } from '../../context/AppContext';
 import { isValidUpiId, buildUpiLink } from '../../utils/shareUtils';
 import './UpiQrCode.css';
 
-function UpiQrCode({ amount, invoiceId, size = 200 }) {
+function UpiQrCode({
+  amount,
+  invoiceId,
+  note,
+  upiId: propUpiId,
+  payeeName: propPayeeName,
+  size = 200,
+}) {
   const { businessProfile } = useApp();
 
-  const upiId = (businessProfile?.upiId || '').trim();
-  const businessName = (businessProfile?.name || '').trim();
+  const upiId = (
+    propUpiId !== undefined ? propUpiId || '' : businessProfile?.upiId || ''
+  ).trim();
+  const businessName = (
+    propPayeeName !== undefined ? propPayeeName || '' : businessProfile?.name || ''
+  ).trim();
+  const qrNote =
+    note !== undefined ? String(note || '') : 'Invoice ' + (invoiceId || '');
 
   const numAmount = Number(amount);
   const isAmountValid =
@@ -41,7 +54,7 @@ function UpiQrCode({ amount, invoiceId, size = 200 }) {
   }, []);
 
   const currentKey = isAmountValid && upiId
-    ? `${numAmount.toFixed(2)}_${invoiceId || ''}_${upiId}_${businessName}_${size}_${retryCount}`
+    ? `${numAmount.toFixed(2)}_${qrNote}_${upiId}_${businessName}_${size}_${retryCount}`
     : '';
 
   // Create the QR code URL
@@ -53,7 +66,7 @@ function UpiQrCode({ amount, invoiceId, size = 200 }) {
         upiId,
         name: businessName,
         amount: numAmount,
-        note: 'Invoice ' + (invoiceId || ''),
+        note: qrNote,
       });
 
       if (!paymentLink) {
@@ -82,7 +95,7 @@ function UpiQrCode({ amount, invoiceId, size = 200 }) {
     businessName,
     numAmount,
     isAmountValid,
-    invoiceId,
+    qrNote,
     size,
     retryCount,
     currentKey,

@@ -61,3 +61,14 @@ describe('UpiQrCode — offline state', () => {
   });
 });
 
+describe('UpiQrCode — explicit upiId and payeeName props', () => {
+  test('uses passed upiId and payeeName props even when business profile in storage is empty', () => {
+    const { container } = renderWithProviders(
+      <UpiQrCode amount={295} upiId="custom@okicici" payeeName="Custom Payee" note="Order 9" />
+    );
+
+    expect(screen.queryByRole('link', { name: /business profile/i })).toBeNull();
+    expect(container.querySelector('.upi-qr-container')).toBeInTheDocument();
+  });
+});
+

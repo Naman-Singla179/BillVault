@@ -11,12 +11,24 @@
 
 .share-request__preview {
   font-size: 13px;
-  opacity: 0.6;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  opacity: 0.72;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
   margin-bottom: 14px;
-  font-style: italic;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.share-request__preview-spacer {
+  height: 8px;
+}
+
+.share-request__email-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .share-request__actions {
