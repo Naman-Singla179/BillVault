@@ -1,132 +1,90 @@
-import { useState, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { IndianRupee, FileText, Clock, AlertCircle, Sparkles } from 'lucide-react';
+import { IndianRupee, FileText, Clock, AlertCircle, Sparkles, BarChart3 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
-import { 
-  calculateTotalPaid, 
-  calculateRemaining, 
-  calculatePaymentStatus, 
-  formatInvoiceId 
-} from '../utils/paymentUtils';
+import { formatInvoiceId } from '../utils/paymentUtils';
+import {
+  calculateFinancialSummary,
+  calculateMonthlyTrends,
+  calculateMoMComparison,
+  resolveInvoiceStatus,
+  resolveCustomerName,
+} from '../utils/invoiceUtils';
 import './DashboardPage.css';
+
+function getDaysUntilDue(dueDateString) {
+  if (!dueDateString) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const due = new Date(dueDateString);
+  if (Number.isNaN(due.getTime())) return null;
+  due.setHours(0, 0, 0, 0);
+
+  const diffInMilliseconds = due - today;
+  return Math.ceil(diffInMilliseconds / (1000 * 60 * 60 * 24));
+}
+
+function getTrendBadgeClass(direction) {
+  if (direction === 'up') return 'badge-success';
+  if (direction === 'down') return 'badge-danger';
+  return 'badge-neutral';
+}
 
 export default function DashboardPage({ profile }) {
   const navigate = useNavigate();
   const toast = useToast();
   const { invoices = [], payments = [], customers = [], loadDemoData } = useApp();
-
-  // 1. Dashboard State
-  const [stats, setStats] = useState({
-    revenue: 0,
-    billed: 0,
-    pending: 0,
-    overdue: 0,
-    pendingCount: 0,
-    overdueCount: 0
-  });
-
-  const [allInvoices, setAllInvoices] = useState([]);
-  const [dueSoonInvoices, setDueSoonInvoices] = useState([]);
   const [showAllInvoices, setShowAllInvoices] = useState(false);
 
-  // 2. Helper to calculate how many days are left until due date
-  function getDaysUntilDue(dueDateString) {
-    if (!dueDateString) return null;
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+  const stats = useMemo(
+    () => calculateFinancialSummary(invoices, payments),
+    [invoices, payments]
+  );
 
-    const due = new Date(dueDateString);
-    due.setHours(0, 0, 0, 0);
+  const monthlyTrends = useMemo(
+    () => calculateMonthlyTrends(invoices, payments),
+    [invoices, payments]
+  );
 
-    const diffInMilliseconds = due - today;
-    const diffInDays = Math.ceil(diffInMilliseconds / (1000 * 60 * 60 * 24));
-    return diffInDays;
-  }
+  const mom = useMemo(
+    () => calculateMoMComparison(monthlyTrends),
+    [monthlyTrends]
+  );
 
-  // 3. Load data and calculate financial metrics
-  useEffect(() => {
-    let totalRevenue = 0;
-    let totalBilled = 0;
-    let pendingPayments = 0;
-    let overdueAmount = 0;
-    let pendingCount = 0;
-    let overdueCount = 0;
-
-    // Calculate metrics for each invoice
-    for (let i = 0; i < invoices.length; i++) {
-      const inv = invoices[i];
-      const totalPaid = calculateTotalPaid(payments, inv.id);
-      const remaining = calculateRemaining(inv.total, totalPaid);
-      const status = calculatePaymentStatus(inv, totalPaid);
-
-      totalRevenue += totalPaid;
-      totalBilled += Number(inv.total || 0);
-
-      if (status === 'OVERDUE') {
-        overdueAmount += remaining;
-        overdueCount += 1;
-      } else if (status === 'PENDING' || status === 'PARTIALLY PAID') {
-        pendingPayments += remaining;
-        pendingCount += 1;
-      }
-    }
-
-    // Set aggregated stats
-    setStats({
-      revenue: totalRevenue,
-      billed: totalBilled,
-      pending: pendingPayments,
-      overdue: overdueAmount,
-      pendingCount: pendingCount,
-      overdueCount: overdueCount
-    });
-
-    // Find invoices due in the next 7 days that are not fully paid
-    const upcoming = invoices.filter(inv => {
-      const totalPaid = calculateTotalPaid(payments, inv.id);
-      const status = calculatePaymentStatus(inv, totalPaid);
-      if (status === 'PAID') return false;
-
+  const dueSoonInvoices = useMemo(() => {
+    return invoices.filter((inv) => {
+      const status = resolveInvoiceStatus(inv, payments);
+      if (status === 'PAID' || status === 'DRAFT') return false;
       const days = getDaysUntilDue(inv.dueDate);
       return days !== null && days >= 0 && days <= 7;
     });
+  }, [invoices, payments]);
 
-    setDueSoonInvoices(upcoming);
-    setAllInvoices([...invoices].reverse()); // Newest invoices first
-  }, [invoices, payments, customers]);
-
-  // 4. Helper to find customer name
-  function getCustomerName(customerId) {
-    const found = customers.find(c => String(c.id) === String(customerId) || c.name === customerId);
-    if (found) {
-      return found.name;
-    }
-    return customerId || 'Customer';
-  }
+  const allInvoices = useMemo(() => [...invoices].reverse(), [invoices]);
 
   function handleLoadDemoData() {
     loadDemoData();
-    toast.success("Construction business demo data loaded successfully!");
+    toast.success('Construction business demo data loaded successfully!');
   }
 
-  // 5. KPI Cards Configuration with percentage comparison badges
   const SUMMARY_CARDS = [
     {
       id: 'revenue',
       title: 'Total Revenue',
-      badge: '↑ +14.2% MoM',
-      badgeClass: 'badge-success',
-      value: `₹${stats.revenue.toFixed(2)}`,
+      badge: mom.receivedBadge.text,
+      badgeClass: getTrendBadgeClass(mom.receivedBadge.direction),
+      value: `₹${stats.totalReceived.toFixed(2)}`,
       valueColor: 'rgb(63, 182, 127)',
       icon: <IndianRupee size={20} />,
     },
     {
       id: 'billed',
       title: 'Total Billed',
-      badge: '+8.5% MoM',
-      badgeClass: 'badge-neutral',
-      value: `₹${stats.billed.toFixed(2)}`,
+      badge: mom.billedBadge.text,
+      badgeClass: getTrendBadgeClass(mom.billedBadge.direction),
+      value: `₹${stats.totalBilled.toFixed(2)}`,
       valueColor: 'rgb(233, 234, 238)',
       icon: <FileText size={20} />,
     },
@@ -135,7 +93,7 @@ export default function DashboardPage({ profile }) {
       title: 'Pending Payments',
       badge: `${stats.pendingCount} unpaid`,
       badgeClass: 'badge-warning',
-      value: `₹${stats.pending.toFixed(2)}`,
+      value: `₹${stats.pendingAmount.toFixed(2)}`,
       valueColor: 'rgb(217, 164, 65)',
       icon: <Clock size={20} />,
     },
@@ -144,9 +102,9 @@ export default function DashboardPage({ profile }) {
       title: 'Overdue Balance',
       badge: `${stats.overdueCount} critical`,
       badgeClass: 'badge-danger',
-      value: `₹${stats.overdue.toFixed(2)}`,
+      value: `₹${stats.overdueAmount.toFixed(2)}`,
       valueColor: 'rgb(229, 72, 77)',
-      isWarning: stats.overdue > 0,
+      isWarning: stats.overdueAmount > 0,
       icon: <AlertCircle size={20} />,
     },
   ];
@@ -164,7 +122,7 @@ export default function DashboardPage({ profile }) {
             <h1 className="dashboard-greeting">Good afternoon,<br />{bizName}</h1>
             <p className="dashboard-subtitle">Here is your business financial overview.</p>
           </div>
-          <div className="dashboard-header-actions" style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+          <div className="dashboard-header-actions" style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
             <button
               type="button"
               className="btn btn-secondary"
@@ -175,13 +133,22 @@ export default function DashboardPage({ profile }) {
               <Sparkles size={16} />
               Load Construction Demo
             </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => navigate('/reports')}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            >
+              <BarChart3 size={16} />
+              Reports
+            </button>
             <button className="btn btn-primary" onClick={() => navigate('/invoices/new')}>
               + Create Invoice
             </button>
           </div>
         </header>
 
-        {/* 4 Summary Cards with MoM Badges */}
+        {/* 4 Summary Cards with Live MoM Badges */}
         <section className="dashboard-summary-cards">
           {SUMMARY_CARDS.map((card) => (
             <div key={card.id} className={`dashboard-card ${card.isWarning ? 'dashboard-card-warning' : ''}`}>
@@ -209,7 +176,7 @@ export default function DashboardPage({ profile }) {
               <span>Quick Actions</span>
             </div>
             <div className="quick-actions-list">
-              <button 
+              <button
                 className="quick-action-btn"
                 onClick={() => navigate('/invoices/new')}
               >
@@ -217,28 +184,28 @@ export default function DashboardPage({ profile }) {
                 <span>Create and bill client</span>
               </button>
 
-              <button 
+              <button
                 className="quick-action-btn"
-                onClick={() => navigate('/customers')}
+                onClick={() => navigate('/reports')}
               >
-                <strong>Manage Customers</strong>
-                <span>Add or view client list</span>
+                <strong>Reports &amp; Analytics</strong>
+                <span>Revenue trends &amp; cash flow</span>
               </button>
 
-              <button 
+              <button
                 className="quick-action-btn"
                 onClick={() => navigate('/payments')}
               >
                 <strong>Record Payment</strong>
-                <span>Log settlements & UPI</span>
+                <span>Log settlements &amp; UPI</span>
               </button>
 
-              <button 
+              <button
                 className="quick-action-btn"
                 onClick={() => navigate('/invoices')}
               >
                 <strong>Browse All Invoices</strong>
-                <span>Filter, search & export</span>
+                <span>Filter, search &amp; print PDF</span>
               </button>
             </div>
           </div>
@@ -263,7 +230,7 @@ export default function DashboardPage({ profile }) {
                   return (
                     <div key={inv.id} className="due-soon-row">
                       <div>
-                        <strong>{getCustomerName(inv.customerId)}</strong>
+                        <strong>{resolveCustomerName(inv.customerId, customers, inv.customerName)}</strong>
                         <span className="due-soon-days-tag">
                           ({formatInvoiceId(inv.id)}) • {daysText}
                         </span>
@@ -312,19 +279,34 @@ export default function DashboardPage({ profile }) {
                 </thead>
                 <tbody>
                   {(showAllInvoices ? allInvoices : allInvoices.slice(0, 5)).map((inv, index, arr) => {
-                    const custName = getCustomerName(inv.customerId);
+                    const custName = resolveCustomerName(inv.customerId, customers, inv.customerName);
                     const isLast = index === arr.length - 1;
 
-                    const displayStatus = inv.status || 'PENDING';
+                    const displayStatus = resolveInvoiceStatus(inv, payments);
                     let statusColor = 'rgb(229, 72, 77)';
                     if (displayStatus === 'PAID') statusColor = 'rgb(63, 182, 127)';
-                    if (displayStatus === 'PENDING') statusColor = 'rgb(217, 164, 65)';
+                    if (displayStatus === 'PENDING' || displayStatus === 'PARTIALLY PAID') statusColor = 'rgb(217, 164, 65)';
                     if (displayStatus === 'DRAFT') statusColor = 'rgb(154, 161, 175)';
 
                     return (
                       <tr key={inv.id} style={{ borderBottom: isLast ? 'none' : '1px solid rgb(51, 57, 71)' }}>
-                        <td style={{ padding: '14px 20px', color: 'rgb(217, 164, 65)', fontFamily: 'monospace', fontWeight: 600 }}>
-                          {formatInvoiceId(inv.id)}
+                        <td style={{ padding: '14px 20px' }}>
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/invoice-preview/${encodeURIComponent(inv.id)}`)}
+                            style={{
+                              background: 'none',
+                              border: 'none',
+                              padding: 0,
+                              color: 'rgb(217, 164, 65)',
+                              fontFamily: 'monospace',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                            }}
+                            title="Preview Invoice"
+                          >
+                            {formatInvoiceId(inv.id)}
+                          </button>
                         </td>
                         <td style={{ padding: '14px 20px', color: 'rgb(233, 234, 238)', fontWeight: 500 }}>
                           {custName}

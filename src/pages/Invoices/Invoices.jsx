@@ -1,11 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getInvoices, saveInvoices, getCustomers, getPayments } from '../../services/storage';
-import { 
-  formatInvoiceId, 
-  calculateTotalPaid, 
-  calculatePaymentStatus 
-} from '../../utils/paymentUtils';
+import { saveInvoices } from '../../services/storage';
+import { useApp } from '../../context/AppContext';
+import { formatInvoiceId } from '../../utils/paymentUtils';
+import { resolveInvoiceStatus, resolveCustomerName } from '../../utils/invoiceUtils';
 import Modal from '../../components/common/Modal';
 import { useToast } from '../../context/ToastContext';
 import './Invoices.css';
@@ -32,10 +30,8 @@ const ITEMS_PER_PAGE = 10;
 export default function Invoices() {
   const navigate = useNavigate();
   const toast = useToast();
+  const { invoices = [], customers = [], payments = [] } = useApp();
 
-  const [invoices, setInvoices] = useState([]);
-  const [customers, setCustomers] = useState([]);
-  const [payments, setPayments] = useState([]);
   const [invoiceToDelete, setInvoiceToDelete] = useState(null);
 
   const [activeTab, setActiveTab] = useState('ALL');
@@ -47,21 +43,67 @@ export default function Invoices() {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
 
-  useEffect(() => {
-    setInvoices(getInvoices());
-    setCustomers(getCustomers());
-    setPayments(getPayments());
-  }, []);
+  const { allCount, paidCount, pendingCount, overdueCount, draftCount } = useMemo(() => {
+    let paid = 0;
+    let pending = 0;
+    let overdue = 0;
+    let draft = 0;
+
+    for (const inv of invoices) {
+      const s = resolveInvoiceStatus(inv, payments);
+      if (s === 'PAID') paid += 1;
+      else if (s === 'PENDING' || s === 'PARTIALLY PAID') pending += 1;
+      else if (s === 'OVERDUE') overdue += 1;
+      else if (s === 'DRAFT') draft += 1;
+    }
+
+    return {
+      allCount: invoices.length,
+      paidCount: paid,
+      pendingCount: pending,
+      overdueCount: overdue,
+      draftCount: draft,
+    };
+  }, [invoices, payments]);
+
+  const filteredInvoices = useMemo(() => {
+    const search = searchTerm.toLowerCase();
+
+    const matched = invoices.filter((inv) => {
+      const status = resolveInvoiceStatus(inv, payments);
+      const customerName = resolveCustomerName(inv.customerId, customers).toLowerCase();
+      const invoiceId = String(inv.id).toLowerCase();
+
+      if (!customerName.includes(search) && !invoiceId.includes(search)) return false;
+
+      if (activeTab === 'PAID' && status !== 'PAID') return false;
+      if (activeTab === 'PENDING' && status !== 'PENDING' && status !== 'PARTIALLY PAID') return false;
+      if (activeTab === 'OVERDUE' && status !== 'OVERDUE') return false;
+      if (activeTab === 'DRAFT' && status !== 'DRAFT') return false;
+
+      if (startDate && inv.date && inv.date < startDate) return false;
+      if (endDate && inv.date && inv.date > endDate) return false;
+
+      return true;
+    });
+
+    return [...matched].sort((a, b) => {
+      if (sortBy === 'DATE_DESC') return new Date(b.date || 0) - new Date(a.date || 0);
+      if (sortBy === 'DATE_ASC') return new Date(a.date || 0) - new Date(b.date || 0);
+      if (sortBy === 'AMOUNT_DESC') return Number(b.total || 0) - Number(a.total || 0);
+      if (sortBy === 'AMOUNT_ASC') return Number(a.total || 0) - Number(b.total || 0);
+      if (sortBy === 'CUSTOMER_ASC') return resolveCustomerName(a.customerId, customers).localeCompare(resolveCustomerName(b.customerId, customers));
+      if (sortBy === 'CUSTOMER_DESC') return resolveCustomerName(b.customerId, customers).localeCompare(resolveCustomerName(a.customerId, customers));
+      return 0;
+    });
+  }, [invoices, customers, payments, activeTab, searchTerm, startDate, endDate, sortBy]);
 
   function getCustomerName(customerId) {
-    const found = customers.find(c => String(c.id) === String(customerId) || c.name === customerId);
-    return found ? found.name : (customerId || 'Unknown Customer');
+    return resolveCustomerName(customerId, customers);
   }
 
   function getInvoiceStatus(inv) {
-    if (inv.status === 'DRAFT') return 'DRAFT';
-    const totalPaid = calculateTotalPaid(payments, inv.id);
-    return calculatePaymentStatus(inv, totalPaid);
+    return resolveInvoiceStatus(inv, payments);
   }
 
   function handleDuplicate(invToCopy) {
@@ -86,7 +128,6 @@ export default function Invoices() {
 
     const updated = [duplicatedInvoice, ...invoices];
     saveInvoices(updated);
-    setInvoices(updated);
     setCurrentPage(1);
     toast.success(`Invoice ${invToCopy.id} duplicated successfully as ${newId}!`);
   }
@@ -97,7 +138,6 @@ export default function Invoices() {
     const idToDelete = invoiceToDelete.id;
     const updated = invoices.filter(inv => String(inv.id) !== String(idToDelete));
     saveInvoices(updated);
-    setInvoices(updated);
 
     const remainingFilteredCount = filteredInvoices.filter(inv => String(inv.id) !== String(idToDelete)).length;
     const newTotalPages = Math.max(1, Math.ceil(remainingFilteredCount / ITEMS_PER_PAGE));
@@ -143,44 +183,6 @@ export default function Invoices() {
     setCurrentPage(1);
   }
 
-  const allCount = invoices.length;
-  const paidCount = invoices.filter(inv => getInvoiceStatus(inv) === 'PAID').length;
-  const pendingCount = invoices.filter(inv => {
-    const s = getInvoiceStatus(inv);
-    return s === 'PENDING' || s === 'PARTIALLY PAID';
-  }).length;
-  const overdueCount = invoices.filter(inv => getInvoiceStatus(inv) === 'OVERDUE').length;
-  const draftCount = invoices.filter(inv => getInvoiceStatus(inv) === 'DRAFT').length;
-
-  let filteredInvoices = invoices.filter(inv => {
-    const status = getInvoiceStatus(inv);
-    const customerName = getCustomerName(inv.customerId).toLowerCase();
-    const invoiceId = String(inv.id).toLowerCase();
-    const search = searchTerm.toLowerCase();
-
-    if (!customerName.includes(search) && !invoiceId.includes(search)) return false;
-
-    if (activeTab === 'PAID' && status !== 'PAID') return false;
-    if (activeTab === 'PENDING' && status !== 'PENDING' && status !== 'PARTIALLY PAID') return false;
-    if (activeTab === 'OVERDUE' && status !== 'OVERDUE') return false;
-    if (activeTab === 'DRAFT' && status !== 'DRAFT') return false;
-
-    if (startDate && inv.date && inv.date < startDate) return false;
-    if (endDate && inv.date && inv.date > endDate) return false;
-
-    return true;
-  });
-
-  filteredInvoices.sort((a, b) => {
-    if (sortBy === 'DATE_DESC') return new Date(b.date || 0) - new Date(a.date || 0);
-    if (sortBy === 'DATE_ASC') return new Date(a.date || 0) - new Date(b.date || 0);
-    if (sortBy === 'AMOUNT_DESC') return Number(b.total || 0) - Number(a.total || 0);
-    if (sortBy === 'AMOUNT_ASC') return Number(a.total || 0) - Number(b.total || 0);
-    if (sortBy === 'CUSTOMER_ASC') return getCustomerName(a.customerId).localeCompare(getCustomerName(b.customerId));
-    if (sortBy === 'CUSTOMER_DESC') return getCustomerName(b.customerId).localeCompare(getCustomerName(a.customerId));
-    return 0;
-  });
-
   const hasActiveFilters = searchTerm !== '' || startDate !== '' || endDate !== '' || activeTab !== 'ALL' || sortBy !== 'DATE_DESC';
 
   // Pagination computations
@@ -188,7 +190,10 @@ export default function Invoices() {
   const validCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
   const startIndex = (validCurrentPage - 1) * ITEMS_PER_PAGE;
   const endIndex = Math.min(startIndex + ITEMS_PER_PAGE, filteredInvoices.length);
-  const paginatedInvoices = filteredInvoices.slice(startIndex, endIndex);
+  const paginatedInvoices = useMemo(
+    () => filteredInvoices.slice(startIndex, endIndex),
+    [filteredInvoices, startIndex, endIndex]
+  );
 
   return (
     <div className="invoices-page page">
@@ -384,7 +389,7 @@ export default function Invoices() {
                           <button
                             className="action-btn-sm"
                             title="View Preview"
-                            onClick={() => navigate('/invoice-preview', { state: { invoiceId: inv.id } })}
+                            onClick={() => navigate(`/invoice-preview/${encodeURIComponent(inv.id)}`, { state: { invoiceId: inv.id } })}
                           >
                             View
                           </button>

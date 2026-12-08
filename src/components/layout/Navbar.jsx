@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { to: '/customers', label: 'Customers' },
   { to: '/payments', label: 'Payments' },
   { to: '/products', label: 'Products' },
+  { to: '/reports', label: 'Reports' },
 ]
 
 function Navbar({ profile }) {
