@@ -76,32 +76,24 @@ function InvoicePreviewPage() {
 
   return (
     <div className="page">
-      <div className="page-header no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+      <div className="page-header no-print invoice-preview-page-header">
         <div>
-          <Link to="/invoices" style={{ color: 'rgb(217, 164, 65)', textDecoration: 'none', fontSize: '14px', display: 'inline-block', marginBottom: '8px' }}>
+          <Link to="/invoices" className="invoice-preview-back-link">
             ← Back to Invoices
           </Link>
           <h1 style={{ margin: 0 }}>Invoice Preview</h1>
-          <p style={{ margin: '4px 0 0', color: 'rgb(154, 161, 175)' }}>
-            Viewing invoice: <strong style={{ color: '#e9eaee' }}>{formatInvoiceId(activeInvoice.id || activeInvoice.number)}</strong>
+          <p className="invoice-preview-viewing-meta">
+            Viewing invoice: <strong>{formatInvoiceId(activeInvoice.id || activeInvoice.number)}</strong>
           </p>
         </div>
 
         {invoices.length > 1 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <label htmlFor="preview-select" style={{ fontSize: '13px', color: 'rgb(154, 161, 175)' }}>Switch Invoice:</label>
+          <div className="invoice-preview-switcher">
+            <label htmlFor="preview-select">Switch Invoice:</label>
             <select
               id="preview-select"
               value={activeInvoice.id}
               onChange={handleInvoiceSwitch}
-              style={{
-                background: '#1a1f2c',
-                color: '#e9eaee',
-                border: '1px solid #333947',
-                borderRadius: '6px',
-                padding: '8px 12px',
-                fontSize: '13px',
-              }}
             >
               {invoices.map((inv) => (
                 <option key={inv.id} value={inv.id}>
