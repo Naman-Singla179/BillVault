@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { IndianRupee, FileText, Clock, AlertCircle, Sparkles } from 'lucide-react';
+import { IndianRupee, FileText, Clock, AlertCircle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { useToast } from '../context/ToastContext';
 import { 
   calculateTotalPaid, 
   calculateRemaining, 
@@ -13,8 +12,7 @@ import './DashboardPage.css';
 
 export default function DashboardPage({ profile }) {
   const navigate = useNavigate();
-  const toast = useToast();
-  const { invoices = [], payments = [], customers = [], loadDemoData } = useApp();
+  const { invoices = [], payments = [], customers = [] } = useApp();
 
   // 1. Dashboard State
   const [stats, setStats] = useState({
@@ -105,11 +103,6 @@ export default function DashboardPage({ profile }) {
     return customerId || 'Customer';
   }
 
-  function handleLoadDemoData() {
-    loadDemoData();
-    toast.success("Construction business demo data loaded successfully!");
-  }
-
   // 5. KPI Cards Configuration with percentage comparison badges
   const SUMMARY_CARDS = [
     {
@@ -164,17 +157,7 @@ export default function DashboardPage({ profile }) {
             <h1 className="dashboard-greeting">Good afternoon,<br />{bizName}</h1>
             <p className="dashboard-subtitle">Here is your business financial overview.</p>
           </div>
-          <div className="dashboard-header-actions" style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={handleLoadDemoData}
-              title="Re-seed or load full construction business demo data"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-            >
-              <Sparkles size={16} />
-              Load Construction Demo
-            </button>
+          <div className="dashboard-header-actions">
             <button className="btn btn-primary" onClick={() => navigate('/invoices/new')}>
               + Create Invoice
             </button>

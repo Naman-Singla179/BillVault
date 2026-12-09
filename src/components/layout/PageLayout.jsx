@@ -1,7 +1,5 @@
-import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import Navbar from './Navbar'
-import { getSettings } from '../../services/storage'
 import './PageLayout.css'
 
 const TITLES = [
@@ -21,13 +19,6 @@ function getTitle(pathname) {
 
 function PageLayout({ profile }) {
   const location = useLocation()
-
-  // Apply saved theme (dark or light) on mount
-  useEffect(() => {
-    const settings = getSettings()
-    const theme = settings?.theme || 'dark'
-    document.documentElement.setAttribute('data-theme', theme)
-  }, [])
 
   return (
     <div className="app-shell">

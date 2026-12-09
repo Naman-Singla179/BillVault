@@ -199,7 +199,6 @@ export function AppProvider({ children }) {
       deleteProduct,
       setBusinessProfile,
       updateSettings,
-      loadDemoData: () => loadConstructionDemoData(true),
     }),
     [customers, invoices, payments, products, businessProfile, settings]
   );

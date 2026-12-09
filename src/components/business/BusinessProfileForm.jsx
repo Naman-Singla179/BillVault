@@ -1,6 +1,4 @@
-import { useState, useEffect } from 'react'
-import { getSettings, saveSettings } from '../../services/storage'
-import { Sun, Moon, Check } from 'lucide-react'
+import { useState } from 'react'
 import './BusinessProfileForm.css'
 
 const DEFAULT_PROFILE = {
@@ -17,13 +15,6 @@ function BusinessProfileForm({ initialData, onSave }) {
   const [logoPreview, setLogoPreview] = useState(null)
   const [saved, setSaved] = useState(false)
   const [errors, setErrors] = useState({})
-
-  // Theme settings (Dark / Light)
-  const [theme, setTheme] = useState(() => getSettings().theme || 'dark')
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
-  }, [theme])
 
   // Sync state if initialData changes after mount
   const [prevData, setPrevData] = useState(initialData)
@@ -121,43 +112,8 @@ function BusinessProfileForm({ initialData, onSave }) {
     setSaved(false)
   }
 
-  function handleThemeChange(newTheme) {
-    setTheme(newTheme)
-    const current = getSettings()
-    saveSettings({ ...current, theme: newTheme })
-  }
-
   return (
     <form className="business-form card" onSubmit={handleSubmit} noValidate>
-      {/* Theme Appearance Selector */}
-      <div className="business-form-theme-section">
-        <label className="theme-section-label">Appearance & Display Theme</label>
-        <div className="theme-toggle-chips" role="radiogroup" aria-label="Theme mode selection">
-          <button
-            type="button"
-            className={`theme-chip-btn ${theme === 'dark' ? 'active' : ''}`}
-            onClick={() => handleThemeChange('dark')}
-            role="radio"
-            aria-checked={theme === 'dark'}
-          >
-            <Moon size={15} aria-hidden="true" />
-            <span>Dark Theme</span>
-            {theme === 'dark' && <Check size={14} className="theme-check-icon" aria-hidden="true" />}
-          </button>
-          <button
-            type="button"
-            className={`theme-chip-btn ${theme === 'light' ? 'active' : ''}`}
-            onClick={() => handleThemeChange('light')}
-            role="radio"
-            aria-checked={theme === 'light'}
-          >
-            <Sun size={15} aria-hidden="true" />
-            <span>Light Theme</span>
-            {theme === 'light' && <Check size={14} className="theme-check-icon" aria-hidden="true" />}
-          </button>
-        </div>
-      </div>
-
       <div className="business-form-logo">
         <div className="business-form-logo-preview" aria-hidden="true">
           {logoPreview ? (

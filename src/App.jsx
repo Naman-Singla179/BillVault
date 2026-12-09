@@ -1,6 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useApp } from './context/AppContext'
 import PageLayout from './components/layout/PageLayout'
+import LandingPage from './pages/LandingPage'
+import AuthPage from './pages/AuthPage'
 import DashboardPage from './pages/DashboardPage'
 
 import CustomersPage from './pages/CustomersPage'
@@ -21,7 +23,8 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/auth" element={<AuthPage />} />
         <Route element={<PageLayout profile={businessProfile} />}>
           <Route
             path="dashboard"
@@ -78,6 +81,7 @@ function App() {
           />
           <Route path="invoice-preview" element={<InvoicePreviewPage />} />
         </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   )
