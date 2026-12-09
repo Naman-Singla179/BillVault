@@ -1,0 +1,59 @@
+.invoice-preview-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.invoice-preview-back-link {
+  color: rgb(217, 164, 65);
+  text-decoration: none;
+  font-size: 14px;
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+.invoice-preview-back-link:hover {
+  text-decoration: underline;
+}
+
+.invoice-preview-viewing {
+  margin: 4px 0 0;
+  color: rgb(154, 161, 175);
+}
+
+.invoice-preview-viewing strong {
+  color: rgb(233, 234, 238);
+}
+
+.invoice-preview-switcher {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.invoice-preview-switcher label {
+  font-size: 13px;
+  color: rgb(154, 161, 175);
+}
+
+.invoice-preview-switcher select {
+  background: #1a1f2c;
+  color: #e9eaee;
+  border: 1px solid #333947;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.invoice-preview-summary-balance {
+  font-weight: 700;
+  color: rgb(217, 164, 65);
+}
+
+@media print {
+  .invoice-preview-page-header {
+    display: none !important;
+  }
+}

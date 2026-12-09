@@ -166,4 +166,51 @@ describe('SharePaymentRequest', () => {
     expect(gmailUrl.host).toBe('mail.google.com');
     expect(gmailUrl.searchParams.has('to')).toBe(false);
   });
+
+  test('renders Preview Invoice PDF and Download / Print Invoice PDF links for active invoice', () => {
+    setup();
+
+    const previewLink = screen.getByRole('link', { name: /preview invoice pdf/i });
+    expect(previewLink).toHaveAttribute(
+      'href',
+      '/invoice-preview?invoiceId=INV-1001'
+    );
+
+    const printLink = screen.getByRole('link', {
+      name: /download \/ print invoice pdf/i,
+    });
+    expect(printLink).toHaveAttribute(
+      'href',
+      '/invoice-preview?invoiceId=INV-1001&print=1'
+    );
+
+    expect(
+      screen.getByText(/save the invoice pdf \(with the upi qr code inside\)/i)
+    ).toBeInTheDocument();
+  });
+
+  test('uses invoice.id when passed as an invoice object prop for PDF action links', () => {
+    seedStorage({
+      invoices: [INVOICE],
+      customers: [CUSTOMER_FULL],
+      payments: [],
+      business: { name: 'TestCo', upiId: 'testco@upi' },
+    });
+
+    renderWithProviders(
+      <SharePaymentRequest
+        invoice={{ id: 'INV-2026' }}
+        amountDue={1500}
+        customer={CUSTOMER_FULL}
+        dueDate="2026-12-31"
+      />
+    );
+
+    expect(
+      screen.getByRole('link', { name: /preview invoice pdf/i })
+    ).toHaveAttribute('href', '/invoice-preview?invoiceId=INV-2026');
+    expect(
+      screen.getByRole('link', { name: /download \/ print invoice pdf/i })
+    ).toHaveAttribute('href', '/invoice-preview?invoiceId=INV-2026&print=1');
+  });
 });

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../../context/ToastContext';
 import {
@@ -13,7 +14,7 @@ import {
 import { formatInvoiceId } from '../../utils/paymentUtils';
 import './SharePaymentRequest.css';
 
-function SharePaymentRequest({ invoiceId, amountDue, customer, dueDate }) {
+function SharePaymentRequest({ invoice, invoiceId, amountDue, customer, dueDate }) {
   const { businessProfile } = useApp();
   const toast = useToast();
 
@@ -22,10 +23,11 @@ function SharePaymentRequest({ invoiceId, amountDue, customer, dueDate }) {
   // Render nothing if there is nothing to pay
   if (!amountDue || Number(amountDue) <= 0) return null;
 
+  const resolvedInvoiceId = invoice?.id || invoiceId || '';
   const businessName = businessProfile?.name || '';
   const upiId = (businessProfile?.upiId || '').trim();
 
-  const formattedInvoiceId = formatInvoiceId(invoiceId);
+  const formattedInvoiceId = formatInvoiceId(resolvedInvoiceId);
   const payPageUrl = buildPayPageUrl({
     upiId,
     name: businessName,
@@ -45,7 +47,7 @@ function SharePaymentRequest({ invoiceId, amountDue, customer, dueDate }) {
 
   const whatsAppHref = buildWhatsAppUrl(customer?.phone, message);
 
-  const emailSubject = `Payment Request${invoiceId ? ' – Invoice ' + formattedInvoiceId : ''}`;
+  const emailSubject = `Payment Request${resolvedInvoiceId ? ' – Invoice ' + formattedInvoiceId : ''}`;
   const emailHref = buildMailtoUrl(customer?.email, emailSubject, message);
   const gmailHref = buildGmailComposeUrl(customer?.email, emailSubject, message);
 
@@ -66,6 +68,30 @@ function SharePaymentRequest({ invoiceId, amountDue, customer, dueDate }) {
   return (
     <div className="card share-request">
       <div className="share-request__title">Share Payment Request</div>
+
+      {resolvedInvoiceId && (
+        <div className="share-request__pdf-bar">
+          <div className="share-request__pdf-actions">
+            <Link
+              to={`/invoice-preview?invoiceId=${encodeURIComponent(resolvedInvoiceId)}`}
+              state={{ invoiceId: resolvedInvoiceId }}
+              className="btn btn-secondary"
+            >
+              Preview Invoice PDF
+            </Link>
+            <Link
+              to={`/invoice-preview?invoiceId=${encodeURIComponent(resolvedInvoiceId)}&print=1`}
+              state={{ invoiceId: resolvedInvoiceId, autoPrint: true }}
+              className="btn btn-secondary"
+            >
+              Download / Print Invoice PDF
+            </Link>
+          </div>
+          <span className="share-request__hint">
+            Save the Invoice PDF (with the UPI QR code inside) to attach and send on WhatsApp, Email, or Gmail.
+          </span>
+        </div>
+      )}
 
       <div className="share-request__preview">
         {message.split('\n').map((line, index) => (

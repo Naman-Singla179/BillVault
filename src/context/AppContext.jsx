@@ -106,8 +106,14 @@ export function AppProvider({ children }) {
   // Track which (type+key) combos have already been toasted this session.
   const shownStorageErrors = useRef(new Set());
 
-  // Auto-seed construction data on initial run if storage is empty
+  // Auto-seed construction data on initial run if storage is empty (disabled in tests)
   useEffect(() => {
+    const isTestEnv =
+      typeof globalThis !== "undefined" &&
+      (globalThis.process?.env?.NODE_ENV === "test" ||
+        Boolean(globalThis.__BILLVAULT_DISABLE_AUTO_SEED__));
+    if (isTestEnv) return;
+
     const existingCust = getCustomers();
     const existingInv = getInvoices();
     if (existingCust.length === 0 && existingInv.length === 0) {
