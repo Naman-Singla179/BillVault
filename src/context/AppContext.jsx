@@ -22,6 +22,7 @@ import {
 } from "../services/storage";
 import { reconcileInvoices } from "../utils/paymentUtils";
 import { useToast } from "./ToastContext";
+import { loadConstructionDemoData } from "../services/demoData";
 
 const AppContext = createContext(null);
 
@@ -104,6 +105,15 @@ export function AppProvider({ children }) {
 
   // Track which (type+key) combos have already been toasted this session.
   const shownStorageErrors = useRef(new Set());
+
+  // Auto-seed construction data on initial run if storage is empty
+  useEffect(() => {
+    const existingCust = getCustomers();
+    const existingInv = getInvoices();
+    if (existingCust.length === 0 && existingInv.length === 0) {
+      loadConstructionDemoData(false);
+    }
+  }, []);
 
   useEffect(() => {
     const refreshers = {
@@ -202,6 +212,7 @@ export function AppProvider({ children }) {
       // CreateInvoice). AppContext.products is a read-only localStorage mirror.
       setBusinessProfile,
       updateSettings,
+      loadDemoData: () => loadConstructionDemoData(true),
     }),
     [customers, invoices, payments, products, businessProfile, settings]
   );
