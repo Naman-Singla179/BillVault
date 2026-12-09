@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { getPayments, savePayments, getInvoices, getCustomers } from "../../services/storage";
-import { formatInvoiceId, calculateTotalPaid } from "../../utils/paymentUtils";
+import { formatInvoiceId, calculateTotalPaid, calculateRemaining } from "../../utils/paymentUtils";
 import { useToast } from "../../context/ToastContext";
 import UpiQrCode from "./UpiQrCode";
 
@@ -47,14 +47,18 @@ function PaymentForm({ onPaymentAdded }) {
       return;
     }
 
-    const invoice = allInvoices.find((inv) => inv.id === selectedInvoice);
+    const invoice = allInvoices.find((inv) => String(inv.id) === String(selectedInvoice));
+    if (!invoice) {
+      setError("Selected invoice could not be found.");
+      return;
+    }
+
     const existingPayments = getPayments();
-
     const alreadyPaid = calculateTotalPaid(existingPayments, selectedInvoice);
+    const remaining = calculateRemaining(invoice.total, alreadyPaid);
+    const roundedAmount = Math.round(numericAmount * 100) / 100;
 
-    const remaining = invoice.total - alreadyPaid;
-
-    if (numericAmount > remaining) {
+    if (roundedAmount > remaining) {
       setError(`Amount exceeds remaining balance of ₹${remaining}.`);
       return;
     }
@@ -67,7 +71,7 @@ function PaymentForm({ onPaymentAdded }) {
     const newPayment = {
       id: "PAY" + Date.now(),
       invoiceId: selectedInvoice,
-      amount: numericAmount,
+      amount: roundedAmount,
       method: method,
       date: date,
     };
@@ -125,7 +129,7 @@ function PaymentForm({ onPaymentAdded }) {
               const custName = customer ? customer.name : (invoice.customerName || invoice.customerId || "Unknown");
               
               const alreadyPaid = calculateTotalPaid(payments, invoice.id);
-              const remaining = Number(invoice.total) - alreadyPaid;
+              const remaining = calculateRemaining(invoice.total, alreadyPaid);
               
               if (remaining <= 0) return null;
 

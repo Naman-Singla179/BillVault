@@ -48,6 +48,7 @@ function Payments() {
 
         <PaymentHistory 
           payments={displayedPayments} 
+          allPayments={payments}
           invoices={invoices} 
           customers={customers} 
         />

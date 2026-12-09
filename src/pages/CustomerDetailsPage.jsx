@@ -4,7 +4,8 @@ import CustomerForm from '../components/customers/CustomerForm'
 import Modal from '../components/common/Modal'
 import { useToast } from '../context/ToastContext'
 import { useApp } from '../context/AppContext'
-import { calculateTotalPaid, calculatePaymentStatus, formatInvoiceId } from '../utils/paymentUtils'
+import { calculateTotalPaid, calculateRemaining, calculatePaymentStatus, formatInvoiceId, isOverdue } from '../utils/paymentUtils'
+import { resolveInvoiceStatus, roundCurrency } from '../utils/invoiceUtils'
 import { Plus, BookOpen, Edit2, Trash2, ArrowLeft, ExternalLink, ShieldCheck } from 'lucide-react'
 import './CustomerDetailsPage.css'
 
@@ -31,32 +32,30 @@ function CustomerDetailsPage({ customers = [], onUpdate, onDelete }) {
     )
   }, [customer, invoices])
 
-  // Financial calculations
+  // Financial calculations (excluding DRAFT and CANCELLED)
   const financials = useMemo(() => {
     let totalBilled = 0
     let totalPaid = 0
+    let outstanding = 0
     let overdueCount = 0
 
-    const now = new Date()
-    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
-
     customerInvoices.forEach((inv) => {
+      const st = resolveInvoiceStatus(inv, payments)
+      if (st === 'DRAFT' || st === 'CANCELLED') return
+
       const invTotal = Number(inv.total) || 0
       const invPaid = calculateTotalPaid(payments, inv.id)
-      const balance = Math.max(0, invTotal - invPaid)
+      const balance = calculateRemaining(invTotal, invPaid)
 
-      totalBilled += invTotal
-      totalPaid += invPaid
+      totalBilled = roundCurrency(totalBilled + invTotal)
+      totalPaid = roundCurrency(totalPaid + Math.min(invTotal, invPaid))
+      outstanding = roundCurrency(outstanding + balance)
 
-      if (balance > 0 && inv.dueDate) {
-        const dueDate = new Date(inv.dueDate)
-        if (!isNaN(dueDate.getTime()) && dueDate.getTime() < todayMidnight) {
-          overdueCount++
-        }
+      if (balance > 0 && isOverdue(inv)) {
+        overdueCount++
       }
     })
 
-    const outstanding = Math.max(0, totalBilled - totalPaid)
     return {
       totalBilled,
       totalPaid,
@@ -244,7 +243,7 @@ function CustomerDetailsPage({ customers = [], onUpdate, onDelete }) {
                     {customerInvoices.map((inv) => {
                       const total = Number(inv.total) || 0
                       const paid = calculateTotalPaid(payments, inv.id)
-                      const balance = Math.max(0, total - paid)
+                      const balance = calculateRemaining(total, paid)
                       const status = calculatePaymentStatus(inv, paid)
 
                       let badgeClass = 'badge-pending'

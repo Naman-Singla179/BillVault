@@ -1,11 +1,48 @@
-export function calculateTotalPaid(payments, invoiceId) {
-  return (payments || []).reduce((sum, payment) => {
-    return payment.invoiceId === invoiceId || String(payment.invoiceId) === String(invoiceId)
-      ? sum + Number(payment.amount || 0)
-      : sum;
-  }, 0);
+/**
+ * Parses an ISO date string (YYYY-MM-DD) into a local calendar midnight Date
+ * to prevent UTC vs local timezone day-shift bugs.
+ */
+export function parseLocalDate(dateString) {
+  if (!dateString) return null;
+  const str = String(dateString).trim();
+  const isoDateOnly = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (isoDateOnly) {
+    const year = Number(isoDateOnly[1]);
+    const month = Number(isoDateOnly[2]) - 1;
+    const day = Number(isoDateOnly[3]);
+    const dt = new Date(year, month, day);
+    if (
+      dt.getFullYear() === year &&
+      dt.getMonth() === month &&
+      dt.getDate() === day
+    ) {
+      return dt;
+    }
+    return null;
+  }
+  const parsed = new Date(str);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
 }
 
+/**
+ * Sums all recorded payments for a given invoice ID using integer paise math.
+ */
+export function calculateTotalPaid(payments, invoiceId) {
+  const totalPaise = (payments || []).reduce((sumPaise, payment) => {
+    if (!payment) return sumPaise;
+    if (payment.invoiceId === invoiceId || String(payment.invoiceId) === String(invoiceId)) {
+      const amtPaise = Math.round((Number(payment.amount) || 0) * 100);
+      return sumPaise + Math.max(0, amtPaise);
+    }
+    return sumPaise;
+  }, 0);
+  return totalPaise / 100;
+}
+
+/**
+ * Computes remaining unpaid balance in rupees using integer paise precision.
+ */
 export function calculateRemaining(invoiceTotal, totalPaid) {
   const totalPaise = Math.round((Number(invoiceTotal) || 0) * 100);
   const paidPaise = Math.round((Number(totalPaid) || 0) * 100);
@@ -13,16 +50,41 @@ export function calculateRemaining(invoiceTotal, totalPaid) {
   return remainingPaise / 100;
 }
 
-export function isOverdue(invoice) {
+/**
+ * Determines whether an invoice is strictly past its due date (local calendar day).
+ * Invoices due today are NOT considered overdue.
+ */
+export function isOverdue(invoice, referenceDate = new Date()) {
   if (!invoice || !invoice.dueDate) return false;
-  const today = new Date();
-  const dueDate = new Date(invoice.dueDate);
+  const rawStatus = typeof invoice.status === "string" ? invoice.status.trim().toUpperCase() : "";
+  if (rawStatus === "DRAFT" || rawStatus === "CANCELLED") return false;
 
-  return today > dueDate;
+  const dueMidnight = parseLocalDate(invoice.dueDate);
+  if (!dueMidnight) return false;
+
+  const todayMidnight = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate()
+  );
+
+  return todayMidnight.getTime() > dueMidnight.getTime();
 }
 
+/**
+ * Resolves live payment status for an invoice.
+ */
 export function calculatePaymentStatus(invoice, totalPaid) {
-  if (!invoice || invoice.total === undefined || invoice.total === null) {
+  if (!invoice) {
+    return "PENDING";
+  }
+
+  const rawStatus = typeof invoice.status === "string" ? invoice.status.trim().toUpperCase() : "";
+  if (rawStatus === "DRAFT" || rawStatus === "CANCELLED") {
+    return rawStatus;
+  }
+
+  if (invoice.total === undefined || invoice.total === null) {
     return "PENDING";
   }
 
@@ -55,8 +117,11 @@ export function reconcileInvoices(invoices, payments) {
   for (const invoice of invoices) {
     if (!invoice || !invoice.id) continue;
 
-    if (typeof invoice.status === "string" && invoice.status.trim().toUpperCase() === "DRAFT") {
-      continue;
+    if (typeof invoice.status === "string") {
+      const upper = invoice.status.trim().toUpperCase();
+      if (upper === "DRAFT" || upper === "CANCELLED") {
+        continue;
+      }
     }
 
     const totalPaid = calculateTotalPaid(safePayments, invoice.id);

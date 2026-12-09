@@ -2,6 +2,7 @@ import {
   calculateTotalPaid,
   calculateRemaining,
   calculatePaymentStatus,
+  parseLocalDate,
 } from './paymentUtils';
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -78,12 +79,15 @@ export function calculateInvoiceTotals(items = [], taxRate = 0, discount = 0) {
 }
 
 /**
- * Resolves live invoice status while preserving DRAFT invoices.
+ * Resolves live invoice status while preserving DRAFT and CANCELLED invoices.
  */
 export function resolveInvoiceStatus(invoice, payments = []) {
   if (!invoice) return 'PENDING';
-  if (typeof invoice.status === 'string' && invoice.status.trim().toUpperCase() === 'DRAFT') {
-    return 'DRAFT';
+  if (typeof invoice.status === 'string') {
+    const upper = invoice.status.trim().toUpperCase();
+    if (upper === 'DRAFT' || upper === 'CANCELLED') {
+      return upper;
+    }
   }
   const totalPaid = calculateTotalPaid(payments, invoice.id);
   return calculatePaymentStatus(invoice, totalPaid);
@@ -125,9 +129,11 @@ export function calculateFinancialSummary(invoices = [], payments = []) {
     const invTotal = Math.max(0, parseNumericAmount(inv.total));
     const status = resolveInvoiceStatus(inv, safePayments);
 
-    if (status === 'DRAFT') {
-      draftCount += 1;
-      draftAmount = roundCurrency(draftAmount + invTotal);
+    if (status === 'DRAFT' || status === 'CANCELLED') {
+      if (status === 'DRAFT') {
+        draftCount += 1;
+        draftAmount = roundCurrency(draftAmount + invTotal);
+      }
       continue;
     }
 
@@ -193,8 +199,8 @@ export function getMonthKey(dateString) {
       return `${isoMatch[1]}-${isoMatch[2]}`;
     }
   }
-  const parsed = new Date(str);
-  if (Number.isNaN(parsed.getTime())) return null;
+  const parsed = parseLocalDate(str);
+  if (!parsed) return null;
   const year = parsed.getFullYear();
   const month = String(parsed.getMonth() + 1).padStart(2, '0');
   return `${year}-${month}`;
@@ -236,8 +242,11 @@ export function calculateMonthlyTrends(invoices = [], payments = [], monthsLimit
 
   for (const inv of safeInvoices) {
     if (!inv) continue;
-    if (typeof inv.status === 'string' && inv.status.trim().toUpperCase() === 'DRAFT') {
-      continue;
+    if (typeof inv.status === 'string') {
+      const upper = inv.status.trim().toUpperCase();
+      if (upper === 'DRAFT' || upper === 'CANCELLED') {
+        continue;
+      }
     }
     const key = getMonthKey(inv.date);
     if (!key) continue;
@@ -340,7 +349,7 @@ export function calculateTopCustomers(invoices = [], payments = [], customers = 
   for (const inv of safeInvoices) {
     if (!inv) continue;
     const status = resolveInvoiceStatus(inv, safePayments);
-    if (status === 'DRAFT') continue;
+    if (status === 'DRAFT' || status === 'CANCELLED') continue;
 
     const matchedCustomer = safeCustomers.find(
       (c) => String(c.id) === String(inv.customerId) || c.name === inv.customerId

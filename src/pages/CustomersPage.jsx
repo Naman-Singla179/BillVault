@@ -3,7 +3,8 @@ import CustomerList from '../components/customers/CustomerList'
 import CustomerForm from '../components/customers/CustomerForm'
 import { useToast } from '../context/ToastContext'
 import { getInvoices, getPayments } from '../services/storage'
-import { calculateTotalPaid, calculatePaymentStatus } from '../utils/paymentUtils'
+import { calculateTotalPaid, calculatePaymentStatus, calculateRemaining } from '../utils/paymentUtils'
+import { resolveInvoiceStatus } from '../utils/invoiceUtils'
 import { Users, AlertTriangle, CheckCircle2, TrendingUp, Plus } from 'lucide-react'
 
 function formatINR(amount) {
@@ -26,28 +27,27 @@ function CustomersPage({ customers = [], onAdd, onUpdate, onDelete }) {
     let activeCustomerCount = 0
 
     customers.forEach((c) => {
-      const custInvoices = invoices.filter(
-        (i) => String(i.customerId) === String(c.id) || i.customerId === c.name
-      )
+      const custInvoices = invoices.filter((i) => {
+        const matches = String(i.customerId) === String(c.id) || i.customerId === c.name
+        const st = resolveInvoiceStatus(i, payments)
+        return matches && st !== 'DRAFT' && st !== 'CANCELLED'
+      })
       if (custInvoices.length > 0) activeCustomerCount++
 
-      let custBilled = 0
-      let custPaid = 0
+      let custOutstanding = 0
       let hasOverdue = false
 
       custInvoices.forEach((inv) => {
         const invTotal = Number(inv.total) || 0
         const invPaid = calculateTotalPaid(payments, inv.id)
-        custBilled += invTotal
-        custPaid += invPaid
+        custOutstanding += calculateRemaining(invTotal, invPaid)
 
         if (calculatePaymentStatus(inv, invPaid) === 'OVERDUE') {
           hasOverdue = true
         }
       })
 
-      const bal = Math.max(0, custBilled - custPaid)
-      totalOutstanding += bal
+      totalOutstanding += custOutstanding
       if (hasOverdue) overdueCustomerCount++
     })
 

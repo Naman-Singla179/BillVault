@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AppProvider } from '../context/AppContext';
 import { ToastProvider } from '../context/ToastContext';
 import PaymentForm from '../components/payment/PaymentForm';
+import PaymentHistory from '../components/payment/PaymentHistory';
 import DashboardPage from '../pages/DashboardPage';
 import { KEYS, getInvoices, getPayments } from '../services/storage';
 
@@ -97,5 +98,24 @@ describe('Integration: Invoice to Payment Reconciliation Workflow', () => {
     expect(screen.getByText('PAID')).toBeInTheDocument();
     expect(within(revenueCard).getByText('₹10000.00')).toBeInTheDocument();
     expect(within(pendingCard).getByText('₹0.00')).toBeInTheDocument();
+  });
+
+  test('PaymentHistory uses full allPayments when computing invoice status for sliced recent transactions', () => {
+    const invoice = { id: 'INV-3001', customerId: 501, total: 1000, status: 'PENDING', dueDate: '2099-12-31' };
+    const allPayments = [
+      { id: 'PAY-1', invoiceId: 'INV-3001', amount: 400, method: 'Cash', date: '2026-10-01' },
+      { id: 'PAY-2', invoiceId: 'INV-3001', amount: 600, method: 'UPI', date: '2026-10-05' },
+    ];
+
+    render(
+      <PaymentHistory
+        payments={[allPayments[1]]}
+        allPayments={allPayments}
+        invoices={[invoice]}
+        customers={[{ id: 501, name: 'Urban Core Spaces' }]}
+      />
+    );
+
+    expect(screen.getByText('PAID')).toBeInTheDocument();
   });
 });

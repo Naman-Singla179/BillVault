@@ -1,6 +1,7 @@
 import PaymentCard from './PaymentCard';
 
-function PaymentHistory({ payments = [], invoices = [], customers = [] }) {
+function PaymentHistory({ payments = [], allPayments, invoices = [], customers = [] }) {
+  const fullPayments = allPayments || payments;
   if (payments.length === 0) {
     return (
       <div className="card" style={{ padding: '32px', textAlign: 'center', color: 'rgb(107, 114, 128)' }}>
@@ -34,7 +35,7 @@ function PaymentHistory({ payments = [], invoices = [], customers = [] }) {
                 invoice={invoice} 
                 customer={customer}
                 isLast={index === payments.length - 1} 
-                allPayments={payments} 
+                allPayments={fullPayments} 
               />
             );
           })}

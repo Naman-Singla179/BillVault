@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { saveInvoices } from '../../services/storage';
 import { useApp } from '../../context/AppContext';
-import { formatInvoiceId } from '../../utils/paymentUtils';
+import { formatInvoiceId, calculateTotalPaid, calculateRemaining } from '../../utils/paymentUtils';
 import { resolveInvoiceStatus, resolveCustomerName } from '../../utils/invoiceUtils';
 import Modal from '../../components/common/Modal';
 import { useToast } from '../../context/ToastContext';
@@ -376,11 +376,14 @@ export default function Invoices() {
                             Duplicate
                           </button>
 
-                          {!isPaid && (
+                          {!isPaid && status !== 'DRAFT' && status !== 'CANCELLED' && (
                             <button
                               className="action-btn-sm"
                               title="Record Payment"
-                              onClick={() => navigate('/payments', { state: { invoiceId: inv.id, amount: inv.total } })}
+                              onClick={() => {
+                                const remaining = calculateRemaining(inv.total, calculateTotalPaid(payments, inv.id));
+                                navigate('/payments', { state: { invoiceId: inv.id, amount: remaining } });
+                              }}
                             >
                               Pay
                             </button>

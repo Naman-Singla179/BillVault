@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getInvoices, getPayments } from '../../services/storage'
-import { calculateTotalPaid, calculatePaymentStatus } from '../../utils/paymentUtils'
+import { calculateTotalPaid, calculatePaymentStatus, calculateRemaining } from '../../utils/paymentUtils'
+import { resolveInvoiceStatus, roundCurrency } from '../../utils/invoiceUtils'
 import Modal from '../common/Modal'
 import { useToast } from '../../context/ToastContext'
 import { Search, X, Eye, BookOpen, Edit2, Trash2 } from 'lucide-react'
@@ -124,27 +125,29 @@ function CustomerList({ customers = [], onEdit, onDelete }) {
     const map = new Map()
 
     customers.forEach((c) => {
-      const custInvoices = invoices.filter(
-        (i) => String(i.customerId) === String(c.id) || i.customerId === c.name
-      )
+      const custInvoices = invoices.filter((i) => {
+        const matches = String(i.customerId) === String(c.id) || i.customerId === c.name
+        const st = resolveInvoiceStatus(i, payments)
+        return matches && st !== 'DRAFT' && st !== 'CANCELLED'
+      })
 
       let totalBilled = 0
       let totalPaid = 0
+      let outstanding = 0
       let hasOverdue = false
       let hasPending = false
 
       custInvoices.forEach((inv) => {
         const invTotal = Number(inv.total) || 0
         const invPaid = calculateTotalPaid(payments, inv.id)
-        totalBilled += invTotal
-        totalPaid += invPaid
+        totalBilled = roundCurrency(totalBilled + invTotal)
+        totalPaid = roundCurrency(totalPaid + Math.min(invTotal, invPaid))
+        outstanding = roundCurrency(outstanding + calculateRemaining(invTotal, invPaid))
 
         const status = calculatePaymentStatus(inv, invPaid)
         if (status === 'OVERDUE') hasOverdue = true
         if (status === 'PENDING' || status === 'PARTIALLY PAID') hasPending = true
       })
-
-      const outstanding = Math.max(0, totalBilled - totalPaid)
 
       let statusBadge = { label: 'NO INVOICES', class: 'badge-muted' }
       if (custInvoices.length > 0) {

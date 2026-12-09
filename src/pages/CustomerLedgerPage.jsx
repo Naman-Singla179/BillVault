@@ -1,6 +1,13 @@
 import { useParams, Link } from 'react-router-dom'
 import { getInvoices, getPayments, getCustomers } from '../services/storage'
-import { formatInvoiceId } from '../utils/paymentUtils'
+import {
+  formatInvoiceId,
+  calculateTotalPaid,
+  calculateRemaining,
+  calculatePaymentStatus,
+  parseLocalDate,
+} from '../utils/paymentUtils'
+import { roundCurrency } from '../utils/invoiceUtils'
 import { ArrowLeft, ExternalLink, ShieldCheck, AlertCircle } from 'lucide-react'
 import './CustomerLedgerPage.css'
 
@@ -13,34 +20,18 @@ function formatINR(amount) {
 }
 
 /**
- * Calculates the total payments recorded for a specific invoice.
- */
-function getInvoicePaid(payments, invoiceId) {
-  if (!Array.isArray(payments)) return 0
-  return payments.reduce((sum, p) => {
-    if (String(p.invoiceId) === String(invoiceId)) {
-      const amt = Number(p.amount)
-      return sum + (isNaN(amt) ? 0 : amt)
-    }
-    return sum
-  }, 0)
-}
-
-/**
- * Determines days overdue relative to current calendar date (normalized to midnight).
+ * Determines days overdue relative to current local calendar date.
  * Returns positive integer for overdue, 0 for today, negative for future due date, null if invalid.
  */
 function getDaysOverdue(dueDateString) {
-  if (!dueDateString) return null
-  const due = new Date(dueDateString)
-  if (isNaN(due.getTime())) return null
+  const dueMidnight = parseLocalDate(dueDateString)
+  if (!dueMidnight) return null
 
-  const dueMidnight = new Date(due.getFullYear(), due.getMonth(), due.getDate())
   const now = new Date()
   const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate())
 
   const diffMs = todayMidnight.getTime() - dueMidnight.getTime()
-  return Math.floor(diffMs / (1000 * 60 * 60 * 24))
+  return Math.round(diffMs / (1000 * 60 * 60 * 24))
 }
 
 /**
@@ -59,46 +50,30 @@ function calculateInvoiceAging(customerInvoices, payments) {
 
   customerInvoices.forEach((inv) => {
     const total = Number(inv.total) || 0
-    const paid = getInvoicePaid(payments, inv.id)
-    const unpaid = Math.max(0, total - paid)
+    const paid = calculateTotalPaid(payments, inv.id)
+    const unpaid = calculateRemaining(total, paid)
 
     if (unpaid <= 0) return // Fully paid invoices do not contribute to overdue aging
 
     const daysOverdue = getDaysOverdue(inv.dueDate)
 
     if (daysOverdue === null) {
-      aging.unavailable += unpaid
+      aging.unavailable = roundCurrency(aging.unavailable + unpaid)
     } else if (daysOverdue <= 0) {
       // Due today or in the future
-      aging.current += unpaid
+      aging.current = roundCurrency(aging.current + unpaid)
     } else if (daysOverdue <= 30) {
-      aging.days1to30 += unpaid
+      aging.days1to30 = roundCurrency(aging.days1to30 + unpaid)
     } else if (daysOverdue <= 60) {
-      aging.days31to60 += unpaid
+      aging.days31to60 = roundCurrency(aging.days31to60 + unpaid)
     } else if (daysOverdue <= 90) {
-      aging.days61to90 += unpaid
+      aging.days61to90 = roundCurrency(aging.days61to90 + unpaid)
     } else {
-      aging.over90 += unpaid
+      aging.over90 = roundCurrency(aging.over90 + unpaid)
     }
   })
 
   return aging
-}
-
-/**
- * Computes payment status for an invoice.
- */
-function resolveInvoiceStatus(invoice, totalPaid) {
-  const total = Number(invoice.total) || 0
-  if (totalPaid >= total && total > 0) return 'PAID'
-  if (totalPaid > 0) return 'PARTIALLY PAID'
-
-  if (invoice.dueDate) {
-    const days = getDaysOverdue(invoice.dueDate)
-    if (days !== null && days > 0) return 'OVERDUE'
-  }
-
-  return invoice.status || 'PENDING'
 }
 
 function CustomerLedgerPage({ customers = [] }) {
@@ -129,22 +104,26 @@ function CustomerLedgerPage({ customers = [] }) {
     const matchesCustomer =
       String(inv.customerId) === String(customer.id) ||
       inv.customerId === customer.name
-    const isNotDraft = inv.status !== 'DRAFT' && inv.status !== 'CANCELLED'
+    const st = typeof inv.status === 'string' ? inv.status.trim().toUpperCase() : ''
+    const isNotDraft = st !== 'DRAFT' && st !== 'CANCELLED'
     return matchesCustomer && isNotDraft
   })
 
   // Lifetime Financial Metrics (Section E.2, E.3, E.4, E.5)
   const lifetimeBilled = customerInvoices.reduce(
-    (sum, inv) => sum + (Number(inv.total) || 0),
+    (sum, inv) => roundCurrency(sum + (Number(inv.total) || 0)),
     0
   )
 
   const paidToDate = customerInvoices.reduce(
-    (sum, inv) => sum + getInvoicePaid(payments, inv.id),
+    (sum, inv) => roundCurrency(sum + Math.min(Number(inv.total) || 0, calculateTotalPaid(payments, inv.id))),
     0
   )
 
-  const outstandingBalance = Math.max(0, lifetimeBilled - paidToDate)
+  const outstandingBalance = customerInvoices.reduce(
+    (sum, inv) => roundCurrency(sum + calculateRemaining(inv.total, calculateTotalPaid(payments, inv.id))),
+    0
+  )
   const invoiceCount = customerInvoices.length
 
   // Invoice Aging Breakdown (Section F)
@@ -332,9 +311,9 @@ function CustomerLedgerPage({ customers = [] }) {
               <tbody>
                 {customerInvoices.map((inv) => {
                   const total = Number(inv.total) || 0
-                  const paid = getInvoicePaid(payments, inv.id)
-                  const remaining = Math.max(0, total - paid)
-                  const status = resolveInvoiceStatus(inv, paid)
+                  const paid = calculateTotalPaid(payments, inv.id)
+                  const remaining = calculateRemaining(total, paid)
+                  const status = calculatePaymentStatus(inv, paid)
                   const daysOverdue = getDaysOverdue(inv.dueDate)
 
                   let badgeClass = 'badge-pending'

@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useToast } from '../../context/ToastContext';
 import { getInvoices, saveInvoices } from '../../services/storage';
+import { calculateInvoiceTotals } from '../../utils/invoiceUtils';
 import { useSelector } from 'react-redux';
 import { selectProducts } from '../../store/slices/productSlice';
 
@@ -18,6 +19,11 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
 
   const [invoice, setInvoice] = useState(() => {
     const existing = getInvoices();
+    if (id) {
+      const foundInvoice = existing.find(inv => String(inv.id) === String(id));
+      if (foundInvoice) return foundInvoice;
+    }
+
     let maxNum = 0;
     existing.forEach(inv => {
       const match = String(inv.id).match(/^INV-(\d+)$/);
@@ -27,7 +33,8 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
       }
     });
     const nextId = `INV-${String(maxNum + 1).padStart(4, '0')}`;
-    const today = new Date().toISOString().split('T')[0];
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     
     return {
       id: nextId,
@@ -46,25 +53,10 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
     };
   });
 
-  useEffect(() => {
-    const subtotal = invoice.items.reduce((sum, item) => {
-      return sum + (Number(item.quantity || 0) * Number(item.price || 0));
-    }, 0);
-
-    const taxAmount = subtotal * (Number(invoice.tax || 0) / 100);
-    const total = Math.max(0, subtotal + taxAmount - Number(invoice.discount || 0));
-
-    setInvoice(prev => ({ ...prev, subtotal, total }));
-  }, [invoice.items, invoice.tax, invoice.discount]);
-
-  useEffect(() => {
-    if (id) {
-      const existing = getInvoices().find(inv => String(inv.id) === String(id));
-      if (existing) {
-        setInvoice(existing);
-      }
-    }
-  }, [id]);
+  const computedTotals = useMemo(
+    () => calculateInvoiceTotals(invoice.items, invoice.tax, invoice.discount),
+    [invoice.items, invoice.tax, invoice.discount]
+  );
 
   const handleCustomerChange = (e) => {
     const name = e.target.value;
@@ -121,14 +113,17 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
     const itemId = newItems[index].id;
     newItems[index] = {
       ...newItems[index],
+      productId: product.id,
       description: product.name,
-      price: product.price
+      price: product.price,
+      hsnSac: product.hsnSac || newItems[index].hsnSac || '',
+      gst: product.gst !== undefined && product.gst !== null ? Number(product.gst) : newItems[index].gst,
     };
 
     setInvoice({
       ...invoice,
       items: newItems,
-      tax: product.gst ? Number(product.gst) : invoice.tax
+      tax: product.gst !== undefined && product.gst !== null ? Number(product.gst) : invoice.tax
     });
 
     if (itemErrors[itemId]) {
@@ -293,13 +288,21 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
     setErrors({});
     setItemErrors({});
 
+    const invoiceToSave = {
+      ...invoice,
+      subtotal: computedTotals.subtotal,
+      tax: computedTotals.taxRate,
+      discount: computedTotals.discountAmount,
+      total: computedTotals.total,
+    };
+
     const allInvoices = getInvoices();
     let updated;
 
     if (isEditMode) {
-      updated = allInvoices.map(inv => String(inv.id) === String(id) ? invoice : inv);
+      updated = allInvoices.map(inv => String(inv.id) === String(id) ? invoiceToSave : inv);
     } else {
-      updated = [...allInvoices, invoice];
+      updated = [...allInvoices, invoiceToSave];
     }
 
     saveInvoices(updated);
@@ -570,7 +573,7 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
               
               <div className="form-field" style={{ marginBottom: 0, width: '120px' }}>
                 <label>Subtotal (₹)</label>
-                <input type="text" value={invoice.subtotal.toFixed(2)} readOnly />
+                <input type="text" value={computedTotals.subtotal.toFixed(2)} readOnly />
               </div>
 
               <span style={{ fontSize: '20px', color: 'rgb(107, 114, 128)', marginTop: '18px', fontWeight: 'bold' }}>+</span>
@@ -616,7 +619,7 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
 
             <div style={{ display: 'flex', gap: '32px', alignItems: 'center', flexWrap: 'wrap' }}>
               <div style={{ textAlign: 'right', minWidth: '150px' }}>
-                <h2 style={{ color: 'rgb(63, 182, 127)', margin: 0 }}>Total: ₹{invoice.total.toFixed(2)}</h2>
+                <h2 style={{ color: 'rgb(63, 182, 127)', margin: 0 }}>Total: ₹{computedTotals.total.toFixed(2)}</h2>
               </div>
               <button 
                 type="submit" 

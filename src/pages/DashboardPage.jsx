@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { IndianRupee, FileText, Clock, AlertCircle, Sparkles, BarChart3 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
-import { formatInvoiceId } from '../utils/paymentUtils';
+import { formatInvoiceId, parseLocalDate, calculateTotalPaid, calculateRemaining } from '../utils/paymentUtils';
 import {
   calculateFinancialSummary,
   calculateMonthlyTrends,
@@ -14,16 +14,13 @@ import {
 import './DashboardPage.css';
 
 function getDaysUntilDue(dueDateString) {
-  if (!dueDateString) return null;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const due = parseLocalDate(dueDateString);
+  if (!due) return null;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-  const due = new Date(dueDateString);
-  if (Number.isNaN(due.getTime())) return null;
-  due.setHours(0, 0, 0, 0);
-
-  const diffInMilliseconds = due - today;
-  return Math.ceil(diffInMilliseconds / (1000 * 60 * 60 * 24));
+  const diffInMilliseconds = due.getTime() - today.getTime();
+  return Math.round(diffInMilliseconds / (1000 * 60 * 60 * 24));
 }
 
 function getTrendBadgeClass(direction) {
@@ -226,6 +223,7 @@ export default function DashboardPage({ profile }) {
                 {dueSoonInvoices.map((inv) => {
                   const days = getDaysUntilDue(inv.dueDate);
                   const daysText = days === 0 ? 'Due today!' : `Due in ${days} days`;
+                  const remaining = calculateRemaining(inv.total, calculateTotalPaid(payments, inv.id));
 
                   return (
                     <div key={inv.id} className="due-soon-row">
@@ -237,11 +235,11 @@ export default function DashboardPage({ profile }) {
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <span style={{ fontWeight: 700, color: 'rgb(217, 164, 65)' }}>
-                          ₹{Number(inv.total || 0).toFixed(2)}
+                          ₹{remaining.toFixed(2)}
                         </span>
                         <button
                           className="action-btn-sm"
-                          onClick={() => navigate('/payments', { state: { invoiceId: inv.id, amount: inv.total } })}
+                          onClick={() => navigate('/payments', { state: { invoiceId: inv.id, amount: remaining } })}
                         >
                           Collect
                         </button>

@@ -8,6 +8,12 @@ import {
   resolveInvoiceStatus,
   formatINR,
 } from '../utils/invoiceUtils';
+import {
+  calculateTotalPaid,
+  calculateRemaining,
+  isOverdue,
+  parseLocalDate,
+} from '../utils/paymentUtils';
 
 describe('invoiceUtils financial calculations', () => {
   test('calculates line item total and invoice subtotal, GST, discount, and grand total', () => {
@@ -105,5 +111,30 @@ describe('invoiceUtils financial calculations', () => {
       collectionRate: 75,
     });
     expect(formatINR(231000)).toBe('₹2,31,000');
+  });
+
+  test('prevents floating-point drift in paise math and invoice totals', () => {
+    const payments = [
+      { id: 'P1', invoiceId: 'INV-FP', amount: 0.1 },
+      { id: 'P2', invoiceId: 'INV-FP', amount: 0.2 },
+    ];
+    expect(calculateTotalPaid(payments, 'INV-FP')).toBe(0.3);
+    expect(calculateRemaining(100.3, 50.1)).toBe(50.2);
+
+    const totals = calculateInvoiceTotals([{ quantity: 1, price: 100.1 }], 18, 0);
+    expect(totals.taxAmount).toBe(18.02);
+    expect(totals.total).toBe(118.12);
+  });
+
+  test('treats invoice due today as not overdue and parses YYYY-MM-DD in local time', () => {
+    const refDate = new Date(2026, 11, 8, 17, 30, 0); // Dec 8, 2026 17:30 local
+    expect(isOverdue({ dueDate: '2026-12-08', status: 'PENDING' }, refDate)).toBe(false);
+    expect(isOverdue({ dueDate: '2026-12-07', status: 'PENDING' }, refDate)).toBe(true);
+    expect(isOverdue({ dueDate: '2026-12-01', status: 'DRAFT' }, refDate)).toBe(false);
+
+    const parsed = parseLocalDate('2026-12-08');
+    expect(parsed.getFullYear()).toBe(2026);
+    expect(parsed.getMonth()).toBe(11);
+    expect(parsed.getDate()).toBe(8);
   });
 });
