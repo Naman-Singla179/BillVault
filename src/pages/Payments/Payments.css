@@ -1,4 +1,4 @@
 .payments-page {
   padding: 20px;
-  color: black;
+  color: var(--text-primary);
 }

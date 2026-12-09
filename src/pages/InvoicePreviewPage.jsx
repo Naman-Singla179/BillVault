@@ -63,26 +63,26 @@ function InvoicePreviewPage() {
     <div className="page">
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <Link to="/invoices" style={{ color: 'rgb(217, 164, 65)', textDecoration: 'none', fontSize: '14px', display: 'inline-block', marginBottom: '8px' }}>
+          <Link to="/invoices" style={{ color: '#13547a', textDecoration: 'none', fontSize: '14px', fontWeight: 600, display: 'inline-block', marginBottom: '8px' }}>
             ← Back to Invoices
           </Link>
           <h1 style={{ margin: 0 }}>Invoice Preview</h1>
-          <p style={{ margin: '4px 0 0', color: 'rgb(154, 161, 175)' }}>
-            Viewing invoice: <strong style={{ color: '#e9eaee' }}>{formatInvoiceId(activeInvoice.id || activeInvoice.number)}</strong>
+          <p style={{ margin: '4px 0 0', color: '#4a6274' }}>
+            Viewing invoice: <strong style={{ color: '#0f2433' }}>{formatInvoiceId(activeInvoice.id || activeInvoice.number)}</strong>
           </p>
         </div>
 
         {invoices.length > 1 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <label htmlFor="preview-select" style={{ fontSize: '13px', color: 'rgb(154, 161, 175)' }}>Switch Invoice:</label>
+            <label htmlFor="preview-select" style={{ fontSize: '13px', color: '#4a6274' }}>Switch Invoice:</label>
             <select
               id="preview-select"
               value={selectedId}
               onChange={(e) => setSelectedId(e.target.value)}
               style={{
-                background: '#1a1f2c',
-                color: '#e9eaee',
-                border: '1px solid #333947',
+                background: '#ffffff',
+                color: '#0f2433',
+                border: '1px solid #c2d8e1',
                 borderRadius: '6px',
                 padding: '8px 12px',
                 fontSize: '13px',

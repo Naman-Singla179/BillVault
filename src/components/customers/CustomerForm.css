@@ -8,7 +8,7 @@
 .customer-form-title {
   font-size: 18px;
   margin-bottom: 18px;
-  color: rgb(233, 234, 238);
+  color: var(--text-primary);
 }
 
 .customer-form-actions {

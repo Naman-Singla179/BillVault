@@ -1,11 +1,17 @@
-/* Landing Page Styles — matches BillVault Dark & Gold design tokens */
+/* Landing Page Styles — Almost-White Surface with #13547a to #80d0c7 Gradient Touches */
 
 .landing-shell {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #0e1015;
-  color: #e9eaee;
+  background-color: #fafcfd;
+  background-image: radial-gradient(
+    ellipse 85% 45% at 80% 0%,
+    rgba(128, 208, 199, 0.14),
+    rgba(19, 84, 122, 0.03) 50%,
+    transparent 80%
+  );
+  color: var(--text-primary);
 }
 
 .landing-container {
@@ -20,8 +26,8 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  border-bottom: 1px solid #262b36;
-  background: rgba(14, 16, 21, 0.95);
+  border-bottom: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(8px);
 }
 
@@ -48,8 +54,11 @@
   width: 32px;
   height: 32px;
   border-radius: 6px;
-  background: #d9a441;
-  color: #1a1305;
+  background-color: var(--brand-deep);
+  background-image: var(--brand-gradient);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(10, 35, 52, 0.35);
+  box-shadow: 0 2px 8px rgba(19, 84, 122, 0.24);
   font-family: var(--font-display);
   font-size: 14px;
   font-weight: 800;
@@ -68,7 +77,7 @@
   line-height: 26px;
   font-weight: 700;
   letter-spacing: -0.2px;
-  color: #e9eaee;
+  color: var(--text-primary);
 }
 
 /* Main & Hero */
@@ -94,20 +103,21 @@
   padding: 6px 14px;
   margin-bottom: 24px;
   border-radius: 9999px;
-  border: 1px solid #262b36;
-  background: #191d26;
+  border: 1px solid rgba(19, 84, 122, 0.16);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(19, 84, 122, 0.06);
   font-size: 12px;
   line-height: 16px;
   font-weight: 600;
   letter-spacing: 0.2px;
-  color: #9aa1af;
+  color: var(--brand-deep);
 }
 
 .landing-eyebrow-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #3fb67f;
+  background: #2bb3a3;
   flex-shrink: 0;
 }
 
@@ -117,7 +127,7 @@
   line-height: 64px;
   letter-spacing: -1.2px;
   font-weight: 800;
-  color: #e9eaee;
+  color: var(--text-primary);
   margin: 0 0 24px;
 }
 
@@ -125,7 +135,7 @@
   max-width: 576px;
   font-size: 17px;
   line-height: 26px;
-  color: #9aa1af;
+  color: var(--text-secondary);
   margin: 0 0 32px;
 }
 
@@ -140,21 +150,25 @@
   justify-content: center;
   gap: 10px;
   border: none;
-  border-radius: 6px;
-  background: #d9a441;
-  color: #1a1305;
+  border-radius: 8px;
+  background-color: var(--brand-deep);
+  background-image: var(--brand-gradient);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(10, 35, 52, 0.35);
   font-family: var(--font-body);
   font-size: 14px;
   line-height: 20px;
   font-weight: 600;
   padding: 14px 32px;
   cursor: pointer;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-  transition: background-color 150ms ease-out;
+  box-shadow: 0 10px 24px rgba(19, 84, 122, 0.25);
+  transition: filter 150ms ease-out, box-shadow 150ms ease-out, transform 150ms ease-out;
 }
 
 .landing-primary-btn:hover {
-  background: #e6b658;
+  filter: brightness(0.95);
+  box-shadow: 0 12px 28px rgba(19, 84, 122, 0.32);
+  transform: translateY(-1px);
 }
 
 .landing-hero-visual {
@@ -169,8 +183,11 @@
   aspect-ratio: 1 / 1;
   object-fit: cover;
   display: block;
-  -webkit-mask-image: radial-gradient(circle at center, black 52%, transparent 88%);
-  mask-image: radial-gradient(circle at center, black 52%, transparent 88%);
+  border-radius: 20px;
+  border: 1px solid rgba(19, 84, 122, 0.2);
+  box-shadow:
+    0 24px 48px -12px rgba(19, 84, 122, 0.22),
+    0 0 0 6px rgba(128, 208, 199, 0.15);
 }
 
 /* Animations */
@@ -192,8 +209,8 @@
 
 /* Features Section */
 .landing-features-section {
-  border-top: 1px solid #262b36;
-  background: #14171e;
+  border-top: 1px solid var(--border-subtle);
+  background: #f3f8fa;
   padding: 96px 0;
 }
 
@@ -208,14 +225,14 @@
   line-height: 44px;
   letter-spacing: -0.7px;
   font-weight: 700;
-  color: #e9eaee;
+  color: var(--text-primary);
   margin: 0 0 12px;
 }
 
 .landing-section-desc {
   font-size: 17px;
   line-height: 26px;
-  color: #9aa1af;
+  color: var(--text-secondary);
 }
 
 .landing-features-grid {
@@ -227,21 +244,23 @@
 
 .landing-feature-card {
   height: 100%;
-  border-radius: 10px;
-  border: 1px solid #262b36;
-  background: #191d26;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: #ffffff;
   padding: 24px;
-  transition: border-color 150ms ease-out;
+  box-shadow: var(--shadow-card);
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
 }
 
 .landing-feature-card:hover {
-  border-color: #333947;
+  border-color: rgba(19, 84, 122, 0.3);
+  box-shadow: 0 10px 24px rgba(19, 84, 122, 0.08);
 }
 
 .landing-icon-box {
   width: 40px;
   height: 40px;
-  border-radius: 6px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -253,23 +272,27 @@
 }
 
 .icon-tone-gold {
-  background: #2a2112;
-  color: #d9a441;
+  background-image: var(--brand-gradient-soft);
+  color: var(--brand-deep);
+  border: 1px solid rgba(19, 84, 122, 0.14);
 }
 
 .icon-tone-success {
-  background: #112920;
-  color: #3fb67f;
+  background: var(--success-bg);
+  color: var(--success-color);
+  border: 1px solid rgba(21, 128, 88, 0.14);
 }
 
 .icon-tone-tertiary {
-  background: #20242f;
-  color: #6293d3;
+  background: rgba(128, 208, 199, 0.24);
+  color: #0e606b;
+  border: 1px solid rgba(128, 208, 199, 0.36);
 }
 
 .icon-tone-neutral {
-  background: #20242f;
-  color: #e9eaee;
+  background: #eef5f7;
+  color: var(--brand-deep);
+  border: 1px solid var(--border-subtle);
 }
 
 .landing-feature-card h3 {
@@ -278,20 +301,20 @@
   line-height: 26px;
   letter-spacing: -0.2px;
   font-weight: 700;
-  color: #e9eaee;
+  color: var(--text-primary);
   margin: 0 0 8px;
 }
 
 .landing-feature-card p {
   font-size: 14px;
   line-height: 22px;
-  color: #9aa1af;
+  color: var(--text-secondary);
 }
 
 /* Visual Workflow Section */
 .landing-workflow-section {
-  border-top: 1px solid #262b36;
-  background: #0e1015;
+  border-top: 1px solid var(--border-subtle);
+  background: #fafcfd;
   padding: 96px 0;
 }
 
@@ -309,10 +332,10 @@
 .landing-workflow-frame {
   overflow: hidden;
   border-radius: 20px;
-  border: 1px solid #333947;
-  background: #191d26;
-  padding: 12px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+  border: 1px solid var(--border-subtle);
+  background: #ffffff;
+  padding: 10px;
+  box-shadow: 0 18px 40px -12px rgba(19, 84, 122, 0.16);
 }
 
 .landing-workflow-img {
@@ -340,10 +363,11 @@
   display: flex;
   align-items: flex-start;
   gap: 16px;
-  border-radius: 10px;
-  border: 1px solid #262b36;
-  background: #191d26;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: #ffffff;
   padding: 16px;
+  box-shadow: var(--shadow-card);
 }
 
 .landing-workflow-step-card h3 {
@@ -351,20 +375,20 @@
   font-size: 16px;
   line-height: 24px;
   font-weight: 600;
-  color: #e9eaee;
+  color: var(--text-primary);
   margin: 0 0 4px;
 }
 
 .landing-workflow-step-card p {
   font-size: 14px;
   line-height: 22px;
-  color: #9aa1af;
+  color: var(--text-secondary);
 }
 
 /* Minimal Footer */
 .landing-footer {
-  border-top: 1px solid #262b36;
-  background: #14171e;
+  border-top: 1px solid var(--border-subtle);
+  background: #ffffff;
   padding: 32px 0;
 }
 
@@ -384,13 +408,13 @@
   font-size: 16px;
   line-height: 24px;
   font-weight: 600;
-  color: #e9eaee;
+  color: var(--text-primary);
 }
 
 .landing-footer-note {
   font-size: 14px;
   line-height: 22px;
-  color: #9aa1af;
+  color: var(--text-secondary);
 }
 
 /* Responsive Breakpoints */
@@ -447,7 +471,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .animate-fade-up {
     animation: none !important;
   }

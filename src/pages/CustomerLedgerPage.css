@@ -11,32 +11,32 @@
 .customer-ledger-back-link {
   display: inline-block;
   font-size: 13px;
-  color: #9aa1af; 
+  color: var(--text-secondary);
   text-decoration: none;
   margin-bottom: 8px;
   transition: color 0.15s ease;
 }
 
 .customer-ledger-back-link:hover {
-  color: #e9eaee;
+  color: var(--brand-deep);
 }
 
 .customer-ledger-title-group h1 {
   font-size: 24px;
   font-weight: 700;
-  color: #e9eaee;
+  color: var(--text-primary);
   margin: 0;
 }
 
 .customer-ledger-subtitle {
   margin-top: 6px;
   font-size: 14px;
-  color: #9aa1af;
+  color: var(--text-secondary);
   word-break: break-word;
 }
 
 .customer-ledger-subtitle strong {
-  color: #e9eaee;
+  color: var(--text-primary);
 }
 
 /* 4 Summary Cards Grid */
@@ -49,9 +49,10 @@
 
 .customer-ledger-metric-card {
   padding: 20px;
-  background: #191d26;
-  border: 1px solid #262b36;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 10px;
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -61,7 +62,7 @@
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #9aa1af;
+  color: var(--text-secondary);
   font-weight: 600;
   margin-bottom: 8px;
 }
@@ -69,35 +70,36 @@
 .metric-value {
   font-size: 26px;
   font-weight: 700;
-  color: #e9eaee;
+  color: var(--text-primary);
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
 
 .metric-value-success {
-  color: #3fb67f;
+  color: var(--success-color);
 }
 
 .metric-value-danger {
-  color: #e5484d;
+  color: var(--danger-color);
 }
 
 .metric-value-neutral {
-  color: #e9eaee;
+  color: var(--text-primary);
 }
 
 .metric-hint {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--text-muted);
   margin-top: 6px;
 }
 
 /* Section Containers */
 .customer-ledger-section {
   padding: 24px;
-  background: #191d26;
-  border: 1px solid #262b36;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 10px;
+  box-shadow: var(--shadow-card);
   margin-bottom: 24px;
 }
 
@@ -113,13 +115,13 @@
 .section-header h3 {
   font-size: 16px;
   font-weight: 700;
-  color: #e9eaee;
+  color: var(--text-primary);
   margin: 0;
 }
 
 .section-description {
   font-size: 13px;
-  color: #9aa1af;
+  color: var(--text-secondary);
   margin-top: 4px;
 }
 
@@ -128,16 +130,16 @@
   font-weight: 600;
   padding: 4px 12px;
   border-radius: 999px;
-  border: 1px solid #1e4632;
-  background: #14291f;
-  color: #4ade80;
+  border: 1px solid rgba(21, 128, 88, 0.25);
+  background: var(--success-bg);
+  color: var(--success-color);
 }
 
 /* Aging Breakdown List */
 .customer-ledger-aging-list {
   display: flex;
   flex-direction: column;
-  border: 1px solid #262b36;
+  border: 1px solid var(--border-subtle);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -147,14 +149,14 @@
   justify-content: space-between;
   align-items: center;
   padding: 14px 18px;
-  border-bottom: 1px solid #262b36;
-  background: #14171e;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
   transition: background-color 0.15s ease;
   gap: 12px;
 }
 
 .aging-row:hover {
-  background: #191d26;
+  background: var(--bg-surface-subtle);
 }
 
 .aging-row-info {
@@ -166,27 +168,27 @@
 .aging-category {
   font-size: 14px;
   font-weight: 600;
-  color: #e9eaee;
+  color: var(--text-primary);
 }
 
 .aging-criteria {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .aging-row-amount {
   font-size: 15px;
   font-weight: 600;
-  color: #e9eaee;
+  color: var(--text-primary);
   white-space: nowrap;
 }
 
 .amount-alert {
-  color: #e5484d;
+  color: var(--danger-color);
 }
 
 .aging-row-unavailable {
-  border-left: 3px solid #d9a441;
+  border-left: 3px solid var(--brand-deep);
 }
 
 .aging-total-row {
@@ -194,20 +196,20 @@
   justify-content: space-between;
   align-items: center;
   padding: 16px 18px;
-  background: #191d26;
+  background: var(--bg-surface-subtle);
   font-weight: 700;
-  border-top: 1px solid #333947;
+  border-top: 1px solid var(--border-strong);
   gap: 12px;
 }
 
 .aging-total-label {
   font-size: 14px;
-  color: #e9eaee;
+  color: var(--text-primary);
 }
 
 .aging-total-amount {
   font-size: 16px;
-  color: #e5484d;
+  color: var(--danger-color);
   white-space: nowrap;
 }
 
@@ -215,7 +217,7 @@
 .customer-ledger-table-wrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  border: 1px solid #262b36;
+  border: 1px solid var(--border-subtle);
   border-radius: 8px;
 }
 
@@ -230,17 +232,17 @@
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #9aa1af;
-  background: #14171e;
-  border-bottom: 1px solid #262b36;
+  color: var(--text-secondary);
+  background: var(--bg-surface-subtle);
+  border-bottom: 1px solid var(--border-subtle);
   white-space: nowrap;
 }
 
 .customer-ledger-table td {
   padding: 14px 18px;
   font-size: 14px;
-  color: #e9eaee;
-  border-bottom: 1px solid #262b36;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .customer-ledger-table tr:last-child td {
@@ -249,15 +251,15 @@
 
 .table-invoice-id {
   font-weight: 600;
-  color: #d9a441;
+  color: var(--brand-deep);
 }
 
 .table-amount-paid {
-  color: #3fb67f;
+  color: var(--success-color);
 }
 
 .table-amount-due {
-  color: #e5484d;
+  color: var(--danger-color);
   font-weight: 600;
 }
 
@@ -273,36 +275,36 @@
 }
 
 .badge-paid {
-  background: #14291f;
-  color: #4ade80;
-  border: 1px solid #1e4632;
+  background: var(--success-bg);
+  color: var(--success-color);
+  border: 1px solid rgba(21, 128, 88, 0.25);
 }
 
 .badge-partial {
-  background: #2b2210;
-  color: #facc15;
-  border: 1px solid #4d3b17;
+  background: var(--warning-bg);
+  color: var(--warning-color);
+  border: 1px solid rgba(180, 105, 14, 0.25);
 }
 
 .badge-overdue {
-  background: #2e1518;
-  color: #f87171;
-  border: 1px solid #502327;
+  background: var(--danger-bg);
+  color: var(--danger-color);
+  border: 1px solid rgba(201, 52, 59, 0.25);
 }
 
 .badge-pending {
-  background: #20242f;
-  color: #9aa1af;
-  border: 1px solid #333947;
+  background: var(--bg-surface-subtle);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
 }
 
 .ledger-gstin-tag {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: rgba(217, 164, 65, 0.1);
-  border: 1px solid rgba(217, 164, 65, 0.25);
-  color: #d9a441;
+  background: var(--brand-tint-bg);
+  border: 1px solid var(--brand-tint-border);
+  color: var(--brand-deep);
   padding: 2px 8px;
   border-radius: 4px;
   font-size: 11.5px;
@@ -311,7 +313,7 @@
 }
 
 .amount-critical {
-  color: #ff4d4f !important;
+  color: var(--danger-color) !important;
   font-weight: 800 !important;
 }
 
@@ -328,25 +330,25 @@
 }
 
 .aging-tag-settled {
-  background: rgba(63, 182, 127, 0.1);
-  color: #3fb67f;
+  background: var(--success-bg);
+  color: var(--success-color);
 }
 
 .aging-tag-ok {
-  background: #14171e;
-  border: 1px solid #333947;
-  color: #9aa1af;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
 }
 
 .aging-tag-warning {
-  background: rgba(217, 164, 65, 0.12);
-  color: #e6b658;
+  background: var(--warning-bg);
+  color: var(--warning-color);
 }
 
 .aging-tag-overdue {
-  background: rgba(229, 72, 77, 0.15);
-  color: #e5484d;
-  border: 1px solid rgba(229, 72, 77, 0.3);
+  background: var(--danger-bg);
+  color: var(--danger-color);
+  border: 1px solid rgba(201, 52, 59, 0.25);
 }
 
 .btn-icon-view {
@@ -356,17 +358,17 @@
   padding: 5px 12px;
   font-size: 12px;
   border-radius: 6px;
-  background: #14171e;
-  border: 1px solid #333947;
-  color: #e9eaee;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
   text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn-icon-view:hover {
-  background: #20242f;
-  color: #d9a441;
-  border-color: #d9a441;
+  background: var(--bg-surface-subtle);
+  color: var(--brand-deep);
+  border-color: var(--brand-deep);
 }
 
 /* Empty State & Not Found */
@@ -377,12 +379,12 @@
 
 .customer-ledger-not-found h2 {
   font-size: 20px;
-  color: #e9eaee;
+  color: var(--text-primary);
   margin-bottom: 8px;
 }
 
 .customer-ledger-not-found p {
-  color: #9aa1af;
+  color: var(--text-secondary);
   margin-bottom: 20px;
 }
 
@@ -390,27 +392,29 @@
   display: inline-block;
   padding: 9px 18px;
   border-radius: 6px;
-  background: transparent;
-  border: 1px solid #333947;
-  color: #e9eaee;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
   text-decoration: none;
   font-size: 14px;
   font-weight: 600;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .customer-ledger-back-btn:hover {
-  background: #20242f;
+  background: var(--bg-surface-subtle);
+  border-color: var(--brand-deep);
+  color: var(--brand-deep);
 }
 
 .customer-ledger-empty {
   padding: 40px 20px;
   text-align: center;
-  color: #9aa1af;
+  color: var(--text-secondary);
 }
 
 .customer-ledger-empty h3 {
-  color: #e9eaee;
+  color: var(--text-primary);
   margin-bottom: 6px;
   font-size: 15px;
 }
@@ -441,12 +445,12 @@
 
   .customer-ledger-table tr {
     padding: 14px 16px;
-    border-bottom: 1px solid #262b36;
-    background: #14171e;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
   }
 
   .customer-ledger-table tr:nth-child(even) {
-    background: #191d26;
+    background: var(--bg-surface-subtle);
   }
 
   .customer-ledger-table td {
@@ -463,7 +467,7 @@
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #9aa1af;
+    color: var(--text-secondary);
     font-weight: 600;
     flex-shrink: 0;
   }
@@ -471,7 +475,7 @@
   .customer-ledger-table td[data-label="Invoice ID"] {
     font-size: 15px;
     font-weight: 700;
-    border-bottom: 1px solid #262b36;
+    border-bottom: 1px solid var(--border-subtle);
     padding-bottom: 6px;
     margin-bottom: 4px;
   }

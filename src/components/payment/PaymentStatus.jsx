@@ -1,9 +1,9 @@
 function PaymentStatus({ status }) {
   const colors = {
-    "PAID": "rgb(63, 182, 127)",
-    "PARTIALLY PAID": "orange",
-    "OVERDUE": "red",
-    "PENDING": "gray",
+    "PAID": "#158058",
+    "PARTIALLY PAID": "#b4690e",
+    "OVERDUE": "#c9343b",
+    "PENDING": "#4a6274",
   };
 
   return (

@@ -150,9 +150,9 @@ function ProductFormModal({
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose} role="presentation">
+    <div className="modal-overlay" onClick={onClose} role="presentation">
       <div
-        className="card modal-content product-form-modal"
+        className="card modal-panel product-form-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="product-form-title"
@@ -221,7 +221,7 @@ function ProductFormModal({
                 placeholder="e.g. PROD-001 or ELEC-101"
               />
               {errors.sku && (
-                <span id="form-sku-error" className="error-text" role="alert">
+                <span id="form-sku-error" className="field-error" role="alert">
                   {errors.sku}
                 </span>
               )}
@@ -247,7 +247,7 @@ function ProductFormModal({
               placeholder="e.g. Fe-550D TMT Steel Rebars or Site Waterproofing"
             />
             {errors.name && (
-              <span id="form-name-error" className="error-text" role="alert">
+              <span id="form-name-error" className="field-error" role="alert">
                 {errors.name}
               </span>
             )}
@@ -302,7 +302,7 @@ function ProductFormModal({
                 placeholder="0.00"
               />
               {errors.price && (
-                <span id="form-price-error" className="error-text" role="alert">
+                <span id="form-price-error" className="field-error" role="alert">
                   {errors.price}
                 </span>
               )}
@@ -350,7 +350,7 @@ function ProductFormModal({
                   placeholder="e.g. 50"
                 />
                 {errors.stock && (
-                  <span id="form-stock-error" className="error-text" role="alert">
+                  <span id="form-stock-error" className="field-error" role="alert">
                     {errors.stock}
                   </span>
                 )}

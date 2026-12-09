@@ -15,7 +15,7 @@
   justify-content: space-between;
   align-items: flex-start;
   padding-bottom: 20px;
-  border-bottom: 1px solid rgb(38, 43, 54);
+  border-bottom: 1px solid var(--border-subtle);
   margin-bottom: 24px;
 }
 
@@ -26,14 +26,17 @@
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 16px;
+  color: var(--text-primary);
 }
 
 .invoice-preview-brand-mark {
   width: 30px;
   height: 30px;
   border-radius: var(--radius-sm);
-  background: rgb(217, 164, 65);
-  color: rgb(26, 19, 5);
+  background-color: var(--brand-deep);
+  background-image: var(--brand-gradient);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(10, 35, 52, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -65,13 +68,13 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: rgb(107, 114, 128);
+  color: var(--text-muted);
 }
 
 .invoice-preview-party-name {
   font-size: 15px;
   font-weight: 700;
-  color: rgb(233, 234, 238);
+  color: var(--text-primary);
   margin: 4px 0 6px;
 }
 
@@ -91,15 +94,16 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: rgb(107, 114, 128);
+  color: var(--text-secondary);
   padding: 8px 6px;
-  border-bottom: 1px solid rgb(51, 57, 71);
+  border-bottom: 1px solid var(--border-strong);
 }
 
 .invoice-preview-items td {
   padding: 10px 6px;
   font-size: 14px;
-  border-bottom: 1px solid rgb(38, 43, 54);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .invoice-preview-num {
@@ -108,7 +112,7 @@
 
 .invoice-preview-empty {
   text-align: center;
-  color: rgb(107, 114, 128);
+  color: var(--text-muted);
   padding: 20px 0;
 }
 
@@ -123,16 +127,16 @@
   justify-content: space-between;
   font-size: 14px;
   padding: 6px 0;
-  color: rgb(154, 161, 175);
+  color: var(--text-secondary);
 }
 
 .invoice-preview-summary-total {
-  border-top: 1px solid rgb(51, 57, 71);
+  border-top: 1px solid var(--border-strong);
   margin-top: 6px;
   padding-top: 10px;
   font-size: 16px;
   font-weight: 700;
-  color: rgb(233, 234, 238);
+  color: var(--brand-deep);
 }
 
 .invoice-preview-footer {
@@ -142,11 +146,12 @@
   flex-wrap: wrap;
   gap: 10px;
   padding-top: 16px;
-  border-top: 1px solid rgb(38, 43, 54);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .invoice-preview-upi {
   font-size: 13px;
+  color: var(--text-secondary);
 }
 
 @media (max-width: 620px) {

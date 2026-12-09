@@ -3,13 +3,13 @@ import { useApp } from '../../context/AppContext';
 import './PaymentMethodChart.css';
 
 const DEFAULT_METHODS = [
-  { name: 'Cash', color: 'rgb(56, 189, 248)' },
-  { name: 'UPI', color: 'rgb(217, 164, 65)' },
-  { name: 'Card', color: 'rgb(63, 182, 127)' },
-  { name: 'Bank Transfer', color: 'rgb(167, 139, 250)' },
+  { name: 'Cash', color: '#0ea5e9' },
+  { name: 'UPI', color: '#13547a' },
+  { name: 'Card', color: '#158058' },
+  { name: 'Bank Transfer', color: '#80d0c7' },
 ];
 
-const OTHER_COLOR = 'rgb(148, 163, 184)';
+const OTHER_COLOR = '#6c8293';
 
 function roundMoney(num) {
   return Math.round((Number(num) || 0) * 100) / 100;
@@ -31,10 +31,10 @@ function PaymentMethodChart({ payments: propPayments }) {
     const rawPayments = propPayments ?? ctxPayments ?? [];
 
     const methodTotals = {
-      Cash: { method: 'Cash', amount: 0, count: 0, color: 'rgb(56, 189, 248)' },
-      UPI: { method: 'UPI', amount: 0, count: 0, color: 'rgb(217, 164, 65)' },
-      Card: { method: 'Card', amount: 0, count: 0, color: 'rgb(63, 182, 127)' },
-      'Bank Transfer': { method: 'Bank Transfer', amount: 0, count: 0, color: 'rgb(167, 139, 250)' },
+      Cash: { method: 'Cash', amount: 0, count: 0, color: '#0ea5e9' },
+      UPI: { method: 'UPI', amount: 0, count: 0, color: '#13547a' },
+      Card: { method: 'Card', amount: 0, count: 0, color: '#158058' },
+      'Bank Transfer': { method: 'Bank Transfer', amount: 0, count: 0, color: '#80d0c7' },
       Other: { method: 'Other', amount: 0, count: 0, color: OTHER_COLOR },
     };
 

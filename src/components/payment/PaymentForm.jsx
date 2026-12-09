@@ -47,12 +47,17 @@ function PaymentForm({ onPaymentAdded }) {
       return;
     }
 
-    const invoice = allInvoices.find((inv) => inv.id === selectedInvoice);
+    const invoice = allInvoices.find((inv) => String(inv.id) === String(selectedInvoice));
+    if (!invoice) {
+      setError("Selected invoice could not be found.");
+      return;
+    }
+
     const existingPayments = getPayments();
 
     const alreadyPaid = calculateTotalPaid(existingPayments, selectedInvoice);
 
-    const remaining = invoice.total - alreadyPaid;
+    const remaining = Math.max(0, Number(invoice.total || 0) - alreadyPaid);
 
     if (numericAmount > remaining) {
       setError(`Amount exceeds remaining balance of ₹${remaining}.`);
@@ -121,7 +126,9 @@ function PaymentForm({ onPaymentAdded }) {
           >
             <option value="">-- Select an invoice --</option>
             {allInvoices.map((invoice) => {
-              const customer = customers.find(c => String(c.id) === String(invoice.customerId));
+              const customer = customers.find(
+                (c) => String(c.id) === String(invoice.customerId) || c.name === invoice.customerId
+              );
               const custName = customer ? customer.name : (invoice.customerName || invoice.customerId || "Unknown");
               
               const alreadyPaid = calculateTotalPaid(payments, invoice.id);
@@ -186,7 +193,7 @@ function PaymentForm({ onPaymentAdded }) {
         <div
           className="payment-form-qr-section"
           style={{
-            borderTop: "1px solid rgb(38, 43, 54)",
+            borderTop: "1px solid #dce9ee",
             paddingTop: "16px",
             marginBottom: "20px",
           }}
@@ -196,7 +203,7 @@ function PaymentForm({ onPaymentAdded }) {
               fontSize: "14px",
               fontWeight: "600",
               marginBottom: "12px",
-              color: "rgb(154, 161, 175)",
+              color: "#4a6274",
             }}
           >
             Scan to pay
