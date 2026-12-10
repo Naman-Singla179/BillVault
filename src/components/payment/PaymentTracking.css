@@ -1,0 +1,246 @@
+/* Shared styles for payment tracking tabs, KPI cards, toolbars, tables, and modals */
+
+.payment-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.payment-tab-btn {
+  background: transparent;
+  border: 1px solid rgb(51, 57, 71);
+  color: inherit;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm, 6px);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.payment-tab-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.payment-tab-btn.active {
+  background: rgba(217, 164, 65, 0.14);
+  border-color: rgb(217, 164, 65);
+  color: rgb(217, 164, 65);
+}
+
+.payment-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.payment-kpi-grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.payment-kpi-card {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.payment-kpi-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+
+.payment-kpi-value {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.payment-kpi-sub {
+  font-size: 12px;
+  opacity: 0.72;
+}
+
+.payment-kpi-delta-pos {
+  color: rgb(63, 182, 127);
+}
+
+.payment-kpi-delta-neg {
+  color: rgb(229, 72, 77);
+}
+
+.payment-toolbar {
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.payment-toolbar .form-field {
+  margin-bottom: 0;
+  min-width: 150px;
+  flex: 1 1 160px;
+}
+
+.payment-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.payment-summary-line {
+  font-size: 13px;
+  opacity: 0.8;
+  margin-bottom: 12px;
+}
+
+.payment-table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.payment-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.payment-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  min-width: 720px;
+}
+
+.payment-table th,
+.payment-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgb(51, 57, 71);
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.payment-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.payment-table th {
+  font-weight: 600;
+  font-size: 13px;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.payment-sort-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.payment-sort-btn:hover {
+  color: rgb(217, 164, 65);
+}
+
+.payment-clickable-row {
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.payment-clickable-row:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.payment-amount-cell {
+  color: rgb(63, 182, 127);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.payment-outstanding-cell {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.payment-btn-sm {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.payment-details-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.payment-details-section {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid rgb(51, 57, 71);
+  background: rgba(255, 255, 255, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.payment-details-heading {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+  margin: 0 0 2px;
+}
+
+.payment-details-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.payment-details-label {
+  opacity: 0.75;
+}
+
+.payment-details-missing {
+  margin: 0;
+  font-size: 14px;
+  color: rgb(229, 72, 77);
+}
+
+.payment-view-toggle {
+  display: inline-flex;
+  gap: 6px;
+}
+
+@media (max-width: 960px) {
+  .payment-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .payment-kpi-grid--three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .payment-kpi-grid,
+  .payment-kpi-grid--three {
+    grid-template-columns: 1fr;
+  }
+}
