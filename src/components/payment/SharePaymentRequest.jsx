@@ -5,7 +5,6 @@ import { useToast } from '../../context/ToastContext';
 import {
   buildPaymentMessage,
   buildWhatsAppUrl,
-  buildMailtoUrl,
   buildGmailComposeUrl,
   buildPayPageUrl,
   isValidEmail,
@@ -48,7 +47,6 @@ function SharePaymentRequest({ invoice, invoiceId, amountDue, customer, dueDate 
   const whatsAppHref = buildWhatsAppUrl(customer?.phone, message);
 
   const emailSubject = `Payment Request${resolvedInvoiceId ? ' – Invoice ' + formattedInvoiceId : ''}`;
-  const emailHref = buildMailtoUrl(customer?.email, emailSubject, message);
   const gmailHref = buildGmailComposeUrl(customer?.email, emailSubject, message);
 
   const phoneInvalid = !normalizePhone(customer?.phone);
@@ -88,20 +86,37 @@ function SharePaymentRequest({ invoice, invoiceId, amountDue, customer, dueDate 
             </Link>
           </div>
           <span className="share-request__hint">
-            Save the Invoice PDF (with the UPI QR code inside) to attach and send on WhatsApp, Email, or Gmail.
+            Save the Invoice PDF (with the UPI QR code inside) to attach and send on WhatsApp or Gmail.
           </span>
         </div>
       )}
 
       <div className="share-request__preview">
-        {message.split('\n').map((line, index) => (
-          <div
-            key={index}
-            className={line ? 'share-request__preview-line' : 'share-request__preview-spacer'}
-          >
-            {line}
-          </div>
-        ))}
+        {message.split('\n').map((line, index) => {
+          if (!line) {
+            return <div key={index} className="share-request__preview-spacer" />;
+          }
+          if (payPageUrl && line.startsWith('Pay here: ')) {
+            return (
+              <div key={index} className="share-request__preview-line">
+                {'Pay here: '}
+                <a
+                  href={payPageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="share-request__pay-link"
+                >
+                  {payPageUrl}
+                </a>
+              </div>
+            );
+          }
+          return (
+            <div key={index} className="share-request__preview-line">
+              {line}
+            </div>
+          );
+        })}
       </div>
 
       <div className="share-request__actions">
@@ -120,25 +135,19 @@ function SharePaymentRequest({ invoice, invoiceId, amountDue, customer, dueDate 
           )}
         </div>
 
-        {/* Email & Gmail */}
+        {/* Gmail */}
         <div className="share-request__action-group">
-          <div className="share-request__email-buttons">
-            <a href={emailHref} className="btn btn-secondary">
-              Email
-            </a>
-            <a
-              href={gmailHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-secondary"
-            >
-              Gmail
-            </a>
-          </div>
+          <a
+            href={gmailHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-secondary"
+          >
+            Gmail
+          </a>
           {emailInvalid && (
             <span className="share-request__hint">No valid email — fill recipient manually</span>
           )}
-          <span className="share-request__hint">Nothing opened? Use Gmail or Copy message.</span>
         </div>
 
         {/* Copy */}

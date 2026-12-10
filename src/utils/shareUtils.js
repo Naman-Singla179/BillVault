@@ -105,9 +105,18 @@ export function buildPayPageUrl({ upiId, name, amount, note, origin } = {}) {
   const rounded = Math.round(num * 100) / 100;
   if (rounded <= 0) return null;
 
+  const configuredOrigin =
+    (typeof globalThis !== 'undefined' &&
+      (globalThis.__BILLVAULT_PUBLIC_URL__ ||
+        globalThis.process?.env?.VITE_PUBLIC_URL)) ||
+    import.meta.env?.VITE_PUBLIC_URL ||
+    '';
+
   let baseOrigin = '';
   if (origin !== undefined) {
     baseOrigin = origin === null ? '' : String(origin).trim();
+  } else if (configuredOrigin && String(configuredOrigin).trim()) {
+    baseOrigin = String(configuredOrigin).trim();
   } else if (
     typeof window !== 'undefined' &&
     window.location &&

@@ -44,10 +44,15 @@
   height: 8px;
 }
 
-.share-request__email-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.share-request__pay-link {
+  color: var(--brand-deep, #13547a);
+  font-weight: 600;
+  text-decoration: underline;
+  word-break: break-all;
+}
+
+.share-request__pay-link:hover {
+  color: var(--brand-deep-hover, #0e4160);
 }
 
 .share-request__actions {
