@@ -299,17 +299,17 @@ function CustomerDetailsPage({ customers = [], onUpdate, onDelete }) {
         cancelText="Cancel"
         danger={true}
       >
-        <p style={{ margin: 0, lineHeight: 1.6, color: 'rgb(209, 213, 219)', fontSize: '14px' }}>
-          Are you sure you want to delete customer <strong style={{ color: 'rgb(233, 234, 238)' }}>{customer.name}</strong>?
+        <p style={{ margin: 0, lineHeight: 1.6, color: '#4a6274', fontSize: '14px' }}>
+          Are you sure you want to delete customer <strong style={{ color: '#0f2433' }}>{customer.name}</strong>?
         </p>
         <div style={{
           marginTop: '12px',
           padding: '10px 14px',
-          background: 'rgba(217, 164, 65, 0.08)',
-          border: '1px solid rgba(217, 164, 65, 0.25)',
+          background: 'rgba(19, 84, 122, 0.06)',
+          border: '1px solid rgba(19, 84, 122, 0.2)',
           borderRadius: '6px',
           fontSize: '13px',
-          color: 'rgb(217, 164, 65)'
+          color: '#13547a'
         }}>
           <strong>Note:</strong> Deleting this customer will remove them from your active accounts. Historical invoices issued to them will remain preserved in your financial records.
         </div>

@@ -129,12 +129,14 @@ function PaymentForm({ onPaymentAdded }) {
     const invoice = allInvoices.find(
       (inv) => String(inv.id) === String(selectedInvoice)
     );
+    if (!invoice) {
+      setError("Selected invoice could not be found.");
+      return;
+    }
 
     const alreadyPaid = calculateTotalPaid(payments, selectedInvoice);
 
-    const remaining = invoice
-      ? calculateRemaining(invoice.total, alreadyPaid)
-      : 0;
+    const remaining = calculateRemaining(invoice.total, alreadyPaid);
 
     if (numericAmount > remaining) {
       setError(`Amount exceeds remaining balance of ₹${remaining}.`);
@@ -232,7 +234,6 @@ function PaymentForm({ onPaymentAdded }) {
             {allInvoices.map((invoice) => {
               const resolved = resolveInvoiceCustomer(invoice, customers);
               const custName = resolved.name || "Unknown";
-
               const alreadyPaid = calculateTotalPaid(payments, invoice.id);
               const remaining = calculateRemaining(invoice.total, alreadyPaid);
 
@@ -282,7 +283,7 @@ function PaymentForm({ onPaymentAdded }) {
             placeholder="Enter amount"
           />
           {selectedInvoice && currentInvoice && (
-            <span style={{ fontSize: "12px", color: "rgb(154, 161, 175)" }}>
+            <span style={{ fontSize: "12px", color: "var(--text-secondary)" }}>
               Remaining balance: {formatMoney(invoiceRemaining)}
             </span>
           )}
@@ -303,7 +304,7 @@ function PaymentForm({ onPaymentAdded }) {
         <div
           className="payment-form-qr-section"
           style={{
-            borderTop: "1px solid rgb(38, 43, 54)",
+            borderTop: "1px solid #dce9ee",
             paddingTop: "16px",
             marginBottom: "20px",
           }}
@@ -313,7 +314,7 @@ function PaymentForm({ onPaymentAdded }) {
               fontSize: "14px",
               fontWeight: "600",
               marginBottom: "12px",
-              color: "rgb(154, 161, 175)",
+              color: "#4a6274",
             }}
           >
             Scan to pay

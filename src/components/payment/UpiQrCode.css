@@ -15,8 +15,9 @@
   position: relative;
   padding: 12px;
   background: white;
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md, 10px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-card);
 }
 
 /* QR image */
@@ -36,15 +37,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f8f9fa;
+  background: var(--bg-surface-subtle);
   border-radius: var(--radius-sm, 6px);
 }
 
 .upi-qr-spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid rgba(0, 0, 0, 0.1);
-  border-top-color: rgb(217, 164, 65);
+  border: 3px solid rgba(19, 84, 122, 0.15);
+  border-top-color: var(--brand-deep);
   border-radius: 50%;
   animation: upi-qr-spin 0.8s linear infinite;
 }
@@ -66,18 +67,18 @@
 .upi-qr-caption-name {
   font-size: 14px;
   font-weight: 700;
-  color: rgb(233, 234, 238);
+  color: var(--text-primary);
 }
 
 .upi-qr-caption-upi {
   font-size: 13px;
-  color: rgb(154, 161, 175);
+  color: var(--text-secondary);
 }
 
 .upi-qr-caption-amount {
   font-size: 14px;
   font-weight: 600;
-  color: rgb(217, 164, 65);
+  color: var(--brand-deep);
 }
 
 /* Error message */
@@ -92,7 +93,7 @@
 
 .upi-qr-error p {
   margin: 0;
-  color: rgb(229, 72, 77);
+  color: var(--danger-color);
   font-size: 14px;
 }
 
@@ -103,13 +104,13 @@
 
 .upi-qr-empty p {
   font-size: 13px;
-  color: rgb(154, 161, 175);
+  color: var(--text-secondary);
 }
 
 .upi-qr-empty a {
-  color: rgb(217, 164, 65);
+  color: var(--brand-deep);
   text-decoration: underline;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* Print styling */

@@ -7,7 +7,8 @@
 }
 
 .invoice-preview-back-link {
-  color: rgb(217, 164, 65);
+  color: var(--brand-deep, #13547a);
+  font-weight: 600;
   text-decoration: none;
   font-size: 14px;
   display: inline-block;
@@ -20,11 +21,11 @@
 
 .invoice-preview-viewing {
   margin: 4px 0 0;
-  color: rgb(154, 161, 175);
+  color: var(--text-secondary, #4a6274);
 }
 
 .invoice-preview-viewing strong {
-  color: rgb(233, 234, 238);
+  color: var(--text-primary, #0f2433);
 }
 
 .invoice-preview-switcher {
@@ -35,13 +36,13 @@
 
 .invoice-preview-switcher label {
   font-size: 13px;
-  color: rgb(154, 161, 175);
+  color: var(--text-secondary, #4a6274);
 }
 
 .invoice-preview-switcher select {
-  background: #1a1f2c;
-  color: #e9eaee;
-  border: 1px solid #333947;
+  background: var(--bg-surface, #ffffff);
+  color: var(--text-primary, #0f2433);
+  border: 1px solid var(--border-strong, #c2d8e1);
   border-radius: 6px;
   padding: 8px 12px;
   font-size: 13px;
@@ -49,7 +50,7 @@
 
 .invoice-preview-summary-balance {
   font-weight: 700;
-  color: rgb(217, 164, 65);
+  color: var(--brand-deep, #13547a);
 }
 
 @media print {

@@ -27,27 +27,28 @@
 
 .pay-link-brand {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: rgb(217, 164, 65);
+  color: var(--brand-deep, #13547a);
 }
 
 .pay-link-payee {
   font-size: 22px;
   line-height: 1.25;
+  color: var(--text-primary, #0f2433);
 }
 
 .pay-link-note {
   font-size: 14px;
-  color: rgb(154, 161, 175);
+  color: var(--text-secondary, #4a6274);
 }
 
 .pay-link-amount {
   font-family: var(--font-display);
   font-size: 36px;
   font-weight: 800;
-  color: rgb(233, 234, 238);
+  color: var(--brand-deep, #13547a);
   letter-spacing: -0.02em;
 }
 
@@ -68,7 +69,7 @@
 
 .pay-link-hint {
   font-size: 12px;
-  color: rgb(154, 161, 175);
+  color: var(--text-secondary, #4a6274);
   line-height: 1.45;
 }
 
@@ -79,8 +80,8 @@
   gap: 12px;
   padding: 12px 14px;
   border-radius: var(--radius-sm);
-  background: rgb(20, 23, 30);
-  border: 1px solid rgb(51, 57, 71);
+  background: var(--bg-surface-subtle, #f1f7f9);
+  border: 1px solid var(--border-subtle, #dce9ee);
   text-align: left;
   flex-wrap: wrap;
 }
@@ -96,13 +97,13 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: rgb(154, 161, 175);
+  color: var(--text-muted, #6c8293);
 }
 
 .pay-link-upi-value {
   font-size: 14px;
   font-weight: 600;
-  color: rgb(233, 234, 238);
+  color: var(--text-primary, #0f2433);
   word-break: break-all;
 }
 
@@ -119,21 +120,21 @@
 
 .pay-link-manual-hint {
   font-size: 12px;
-  color: rgb(229, 72, 77);
+  color: var(--danger-color, #c9343b);
 }
 
 .pay-link-manual-input {
   width: 100%;
-  background: rgb(20, 23, 30);
-  border: 1px solid rgb(51, 57, 71);
+  background: var(--bg-surface-subtle, #f1f7f9);
+  border: 1px solid var(--border-strong, #c2d8e1);
   border-radius: var(--radius-sm);
   padding: 8px 10px;
   font-size: 13px;
-  color: rgb(233, 234, 238);
+  color: var(--text-primary, #0f2433);
 }
 
 .pay-link-qr-section {
-  border-top: 1px solid rgb(38, 43, 54);
+  border-top: 1px solid var(--border-subtle, #dce9ee);
   padding-top: 18px;
   display: flex;
   flex-direction: column;
@@ -143,5 +144,5 @@
 
 .pay-link-qr-hint {
   font-size: 13px;
-  color: rgb(154, 161, 175);
+  color: var(--text-secondary, #4a6274);
 }

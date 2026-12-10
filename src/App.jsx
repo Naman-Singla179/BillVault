@@ -1,7 +1,9 @@
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { useApp } from './context/AppContext'
 import ErrorBoundary from './components/common/ErrorBoundary'
 import PageLayout from './components/layout/PageLayout'
+import LandingPage from './pages/LandingPage'
+import AuthPage from './pages/AuthPage'
 import DashboardPage from './pages/DashboardPage'
 import NotFoundPage from './pages/NotFoundPage'
 import PayLinkPage from './pages/PayLinkPage'
@@ -38,7 +40,8 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/" element={<RouteGuard><LandingPage /></RouteGuard>} />
+        <Route path="/auth" element={<RouteGuard><AuthPage /></RouteGuard>} />
         <Route path="/pay" element={<RouteGuard><PayLinkPage /></RouteGuard>} />
         <Route element={<PageLayout profile={businessProfile} />}>
           <Route
@@ -100,7 +103,7 @@ function App() {
           />
           <Route path="invoice-preview" element={<RouteGuard><InvoicePreviewPage /></RouteGuard>} />
           {/* Catch-all: unknown paths inside the layout keep the navbar visible */}
-          <Route path="*" element={<NotFoundPage />} />
+          <Route path="*" element={<RouteGuard><NotFoundPage /></RouteGuard>} />
         </Route>
       </Routes>
     </BrowserRouter>
