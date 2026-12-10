@@ -1,77 +1,92 @@
-import { useState, useMemo } from 'react';
-import { useLocation, useNavigate, useParams, Link } from 'react-router-dom';
+import { useState, useEffect, useRef, useMemo } from 'react';
+import { useLocation, useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import InvoicePreview from '../components/invoices/InvoicePreview';
 import { INVOICE_TEMPLATES } from '../components/invoices/invoiceViewModel';
 import { useApp } from '../context/AppContext';
-import { CONSTRUCTION_DEMO_BUSINESS } from '../services/demoData';
-import { formatInvoiceId } from '../utils/paymentUtils';
-
-const FALLBACK_CONSTRUCTION_INVOICE = {
-  id: 'INV-0001',
-  number: 'INV-0001',
-  date: '2026-09-05',
-  dueDate: '2026-09-20',
-  subtotal: 200000,
-  tax: 18,
-  discount: 5000,
-  total: 231000,
-  status: 'PAID',
-};
-
-const FALLBACK_CONSTRUCTION_ITEMS = [
-  { id: 1, name: 'Fe-550D TMT Steel Rebars (12mm, Metric Ton)', quantity: 2, price: 62000, hsnSac: '7214', gst: 18 },
-  { id: 2, name: 'UltraTech Super PPC Cement (50kg Bag)', quantity: 200, price: 380, hsnSac: '2523', gst: 28 },
-];
-
-const FALLBACK_CONSTRUCTION_CUSTOMER = {
-  name: 'Skyline Heights Developers',
-  email: 'projects@skylineheights.in',
-  phone: '9814123456',
-  address: 'Tower A, Skyline Enclave, VIP Road, Zirakpur, Punjab 140603',
-};
+import {
+  CONSTRUCTION_DEMO_BUSINESS,
+  CONSTRUCTION_DEMO_INVOICES,
+  CONSTRUCTION_DEMO_CUSTOMERS,
+} from '../services/demoData';
+import { formatInvoiceId, resolveInvoiceCustomer } from '../utils/paymentUtils';
+import '../components/invoices/InvoicePreview.css';
+import './InvoicePreviewPage.css';
 
 function InvoicePreviewPage() {
   const { id: routeInvoiceId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { invoices = [], customers = [], businessProfile } = useApp();
 
-  const [selectedId, setSelectedId] = useState('');
+  const [manualSelectedId, setManualSelectedId] = useState(null);
   const [selectedTemplate, setSelectedTemplate] = useState('modern');
 
-  const effectiveSelectedId = routeInvoiceId || selectedId || location.state?.invoiceId || invoices[0]?.id || '';
+  const queryInvoiceId = searchParams.get('invoiceId');
+  const stateInvoiceId = location.state?.invoiceId;
+  const availableInvoices = invoices.length > 0 ? invoices : CONSTRUCTION_DEMO_INVOICES;
+
+  const effectiveSelectedId =
+    manualSelectedId ||
+    routeInvoiceId ||
+    queryInvoiceId ||
+    stateInvoiceId ||
+    invoices[0]?.id ||
+    CONSTRUCTION_DEMO_INVOICES[0].id;
 
   const activeInvoice = useMemo(() => {
     return (
-      invoices.find((inv) => String(inv.id) === String(effectiveSelectedId)) ||
-      invoices[0] ||
-      FALLBACK_CONSTRUCTION_INVOICE
+      availableInvoices.find(
+        (inv) =>
+          String(inv.id) === String(effectiveSelectedId) ||
+          formatInvoiceId(inv.id) === formatInvoiceId(effectiveSelectedId)
+      ) || availableInvoices[0]
     );
-  }, [invoices, effectiveSelectedId]);
+  }, [availableInvoices, effectiveSelectedId]);
 
-  const activeCustomer = useMemo(() => {
-    if (!activeInvoice?.customerId) return FALLBACK_CONSTRUCTION_CUSTOMER;
-    return (
-      customers.find(
-        (c) => String(c.id) === String(activeInvoice.customerId) || c.name === activeInvoice.customerId
-      ) || {
-        name: activeInvoice.customerName || 'Customer',
-        phone: activeInvoice.customerPhone || '—',
-        email: activeInvoice.customerEmail || '—',
-        address: activeInvoice.customerAddress || '—',
+  const customerPool = useMemo(
+    () => (invoices.length > 0 ? customers : CONSTRUCTION_DEMO_CUSTOMERS),
+    [invoices.length, customers]
+  );
+
+  const activeCustomer = useMemo(
+    () => resolveInvoiceCustomer(activeInvoice, customerPool),
+    [activeInvoice, customerPool]
+  );
+
+  const activeBusiness =
+    businessProfile && (businessProfile.name || businessProfile.upiId)
+      ? businessProfile
+      : CONSTRUCTION_DEMO_BUSINESS;
+
+  const activeItems =
+    activeInvoice?.items && activeInvoice.items.length > 0
+      ? activeInvoice.items
+      : [];
+
+  const shouldAutoPrint =
+    location.state?.autoPrint === true || searchParams.get('print') === '1';
+  const printedRef = useRef(false);
+
+  useEffect(() => {
+    if (shouldAutoPrint && !printedRef.current) {
+      printedRef.current = true;
+      if (typeof window !== 'undefined' && typeof window.print === 'function') {
+        window.print();
       }
-    );
-  }, [activeInvoice, customers]);
+    }
+  }, [shouldAutoPrint]);
 
-  const activeBusiness = businessProfile?.name ? businessProfile : CONSTRUCTION_DEMO_BUSINESS;
-  const activeItems = activeInvoice?.items?.length > 0
-    ? activeInvoice.items
-    : FALLBACK_CONSTRUCTION_ITEMS;
+  const displayInvoiceId = formatInvoiceId(
+    activeInvoice?.invoiceNumber || activeInvoice?.number || activeInvoice?.id || '—'
+  );
 
   function handleInvoiceSwitch(e) {
     const nextId = e.target.value;
-    setSelectedId(nextId);
-    navigate(`/invoice-preview/${encodeURIComponent(nextId)}`, { replace: true });
+    setManualSelectedId(nextId);
+    if (routeInvoiceId) {
+      navigate(`/invoice-preview/${encodeURIComponent(nextId)}`, { replace: true });
+    }
   }
 
   return (
@@ -82,24 +97,29 @@ function InvoicePreviewPage() {
             ← Back to Invoices
           </Link>
           <h1 style={{ margin: 0 }}>Invoice Preview</h1>
-          <p className="invoice-preview-viewing-meta">
-            Viewing invoice: <strong>{formatInvoiceId(activeInvoice.id || activeInvoice.number)}</strong>
+          <p className="invoice-preview-viewing">
+            Viewing invoice: <strong>{displayInvoiceId}</strong>
           </p>
         </div>
 
-        {invoices.length > 1 && (
+        {availableInvoices.length > 1 && (
           <div className="invoice-preview-switcher">
             <label htmlFor="preview-select">Switch Invoice:</label>
             <select
               id="preview-select"
-              value={activeInvoice.id}
+              value={activeInvoice?.id || ''}
               onChange={handleInvoiceSwitch}
             >
-              {invoices.map((inv) => (
-                <option key={inv.id} value={inv.id}>
-                  {formatInvoiceId(inv.id)} — {inv.customerName || inv.customerId || 'Customer'} (₹{Number(inv.total || 0).toLocaleString('en-IN')})
-                </option>
-              ))}
+              {availableInvoices.map((inv) => {
+                const resolvedName =
+                  resolveInvoiceCustomer(inv, customerPool).name || 'Customer';
+                return (
+                  <option key={inv.id} value={inv.id}>
+                    {formatInvoiceId(inv.id)} — {resolvedName} (₹
+                    {Number(inv.total || 0).toLocaleString('en-IN')})
+                  </option>
+                );
+              })}
             </select>
           </div>
         )}

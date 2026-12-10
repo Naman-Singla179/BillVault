@@ -1,11 +1,11 @@
 import '@testing-library/jest-dom';
 import { TextEncoder, TextDecoder } from 'node:util';
 
-if (!global.TextEncoder) {
-  global.TextEncoder = TextEncoder;
+if (typeof globalThis.TextEncoder === 'undefined') {
+  globalThis.TextEncoder = TextEncoder;
 }
-if (!global.TextDecoder) {
-  global.TextDecoder = TextDecoder;
+if (typeof globalThis.TextDecoder === 'undefined') {
+  globalThis.TextDecoder = TextDecoder;
 }
 
 if (typeof window !== 'undefined' && !window.ResizeObserver) {
@@ -31,9 +31,13 @@ if (typeof window !== 'undefined' && !window.matchMedia) {
 
 if (typeof URL !== 'undefined') {
   if (!URL.createObjectURL) {
-    URL.createObjectURL = jest.fn(() => 'blob:mock-url');
+    URL.createObjectURL = () => 'blob:mock-url';
   }
   if (!URL.revokeObjectURL) {
-    URL.revokeObjectURL = jest.fn();
+    URL.revokeObjectURL = () => {};
   }
 }
+
+beforeEach(() => {
+  localStorage.clear();
+});

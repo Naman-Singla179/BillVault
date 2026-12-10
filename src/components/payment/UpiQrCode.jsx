@@ -1,13 +1,27 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
+import { isValidUpiId, buildUpiLink } from '../../utils/shareUtils';
 import './UpiQrCode.css';
 
-function UpiQrCode({ amount, invoiceId, size = 200 }) {
+function UpiQrCode({
+  amount,
+  invoiceId,
+  note,
+  upiId: propUpiId,
+  payeeName: propPayeeName,
+  size = 200,
+}) {
   const { businessProfile } = useApp();
 
-  const upiId = (businessProfile?.upiId || '').trim();
-  const businessName = (businessProfile?.name || '').trim();
+  const upiId = (
+    propUpiId !== undefined ? propUpiId || '' : businessProfile?.upiId || ''
+  ).trim();
+  const businessName = (
+    propPayeeName !== undefined ? propPayeeName || '' : businessProfile?.name || ''
+  ).trim();
+  const qrNote =
+    note !== undefined ? String(note || '') : 'Invoice ' + (invoiceId || '');
 
   const numAmount = Number(amount);
   const isAmountValid =
@@ -22,24 +36,44 @@ function UpiQrCode({ amount, invoiceId, size = 200 }) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  const [isOffline, setIsOffline] = useState(!navigator.onLine);
 
   const timeoutRef = useRef(null);
 
+  // Track going back online
+  useEffect(() => {
+    function handleOnline() {
+      setIsOffline(false);
+      // Trigger a fresh load attempt when connectivity is restored
+      setHasError(false);
+      setIsLoaded(false);
+      setRetryCount((c) => c + 1);
+    }
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, []);
+
   const currentKey = isAmountValid && upiId
-    ? `${numAmount.toFixed(2)}_${invoiceId || ''}_${upiId}_${businessName}_${size}_${retryCount}`
+    ? `${numAmount.toFixed(2)}_${qrNote}_${upiId}_${businessName}_${size}_${retryCount}`
     : '';
 
   // Create the QR code URL
   useEffect(() => {
-    if (!upiId || !isAmountValid) return;
+    if (!upiId || !isAmountValid || isOffline) return;
 
     const timer = setTimeout(() => {
-      const paymentLink =
-        `upi://pay?pa=${encodeURIComponent(upiId)}` +
-        `&pn=${encodeURIComponent(businessName)}` +
-        `&am=${numAmount.toFixed(2)}` +
-        `&cu=INR` +
-        `&tn=${encodeURIComponent('Invoice ' + (invoiceId || ''))}`;
+      const paymentLink = buildUpiLink({
+        upiId,
+        name: businessName,
+        amount: numAmount,
+        note: qrNote,
+      });
+
+      if (!paymentLink) {
+        setHasError(true);
+        setIsLoaded(false);
+        return;
+      }
 
       let url =
         `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(paymentLink)}` +
@@ -61,10 +95,11 @@ function UpiQrCode({ amount, invoiceId, size = 200 }) {
     businessName,
     numAmount,
     isAmountValid,
-    invoiceId,
+    qrNote,
     size,
     retryCount,
-    currentKey
+    currentKey,
+    isOffline,
   ]);
 
   // Show an error if the QR code takes too long to load
@@ -111,6 +146,18 @@ function UpiQrCode({ amount, invoiceId, size = 200 }) {
     );
   }
 
+  // Check whether the UPI ID is valid
+  if (!isValidUpiId(upiId)) {
+    return (
+      <div className="upi-qr-empty empty-state">
+        <p>
+          That UPI ID doesn&apos;t look valid. Update it in{' '}
+          <Link to="/business-profile">Business Profile</Link>.
+        </p>
+      </div>
+    );
+  }
+
   // Check whether there is a valid amount to pay
   if (!isAmountValid) {
     return (
@@ -122,11 +169,20 @@ function UpiQrCode({ amount, invoiceId, size = 200 }) {
 
   const isLoading = qrKey !== currentKey || (!isLoaded && !hasError);
 
+  // Offline takes priority over all other states — show immediately from isOffline
+  if (isOffline) {
+    return (
+      <div className="upi-qr-error" style={{ width: size }}>
+        <p>You&apos;re offline. Connect to the internet to show the QR code.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="upi-qr-container">
       {hasError ? (
         <div className="upi-qr-error" style={{ width: size }}>
-          <p>Couldn't load the QR code. Check your internet connection.</p>
+          <p>Couldn&apos;t load the QR code. Check your internet connection.</p>
           <button
             type="button"
             className="btn btn-secondary"

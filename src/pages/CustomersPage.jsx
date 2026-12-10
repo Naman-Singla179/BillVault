@@ -154,7 +154,12 @@ function CustomersPage({ customers = [], onAdd, onUpdate, onDelete }) {
 
       {formOpen && (
         <div style={{ marginBottom: 24 }}>
-          <CustomerForm initialData={editingCustomer} onSave={handleSave} onCancel={closeForm} />
+          <CustomerForm
+            key={editingCustomer ? String(editingCustomer.id) : 'new'}
+            initialData={editingCustomer}
+            onSave={handleSave}
+            onCancel={closeForm}
+          />
         </div>
       )}
 

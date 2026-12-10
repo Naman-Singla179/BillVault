@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
+import { ToastProvider } from '../context/ToastContext';
 import { AppProvider } from '../context/AppContext';
 import ReportsPage from '../pages/ReportsPage';
 import { KEYS } from '../services/storage';
@@ -45,9 +46,11 @@ describe('ReportsPage Analytics & Financial Summaries', () => {
 
     render(
       <MemoryRouter>
-        <AppProvider>
-          <ReportsPage />
-        </AppProvider>
+        <ToastProvider>
+          <AppProvider>
+            <ReportsPage />
+          </AppProvider>
+        </ToastProvider>
       </MemoryRouter>
     );
 
@@ -81,9 +84,11 @@ describe('ReportsPage Analytics & Financial Summaries', () => {
 
     render(
       <MemoryRouter>
-        <AppProvider>
-          <ReportsPage />
-        </AppProvider>
+        <ToastProvider>
+          <AppProvider>
+            <ReportsPage />
+          </AppProvider>
+        </ToastProvider>
       </MemoryRouter>
     );
 

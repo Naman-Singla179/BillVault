@@ -230,13 +230,13 @@ function ReportsPage() {
               <div className="reports-chart-wrap" style={{ width: '100%', height: 280 }}>
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={monthlyTrends} margin={{ top: 10, right: 12, left: 0, bottom: 4 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(154, 161, 175, 0.14)" vertical={false} />
-                    <XAxis dataKey="label" tick={{ fill: '#9aa1af', fontSize: 12 }} axisLine={false} tickLine={false} />
-                    <YAxis tickFormatter={formatCompactINR} tick={{ fill: '#9aa1af', fontSize: 12 }} axisLine={false} tickLine={false} width={60} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#dce9ee" vertical={false} />
+                    <XAxis dataKey="label" tick={{ fill: '#4a6274', fontSize: 12 }} axisLine={false} tickLine={false} />
+                    <YAxis tickFormatter={formatCompactINR} tick={{ fill: '#4a6274', fontSize: 12 }} axisLine={false} tickLine={false} width={60} />
                     <Tooltip content={<CustomChartTooltip />} />
                     <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
-                    <Bar dataKey="billed" name="Billed" fill="#d9a441" radius={[5, 5, 0, 0]} maxBarSize={36} />
-                    <Bar dataKey="received" name="Received" fill="#3fb67f" radius={[5, 5, 0, 0]} maxBarSize={36} />
+                    <Bar dataKey="billed" name="Billed" fill="#13547a" radius={[5, 5, 0, 0]} maxBarSize={36} />
+                    <Bar dataKey="received" name="Received" fill="#158058" radius={[5, 5, 0, 0]} maxBarSize={36} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -270,19 +270,19 @@ function ReportsPage() {
                   <AreaChart data={monthlyTrends} margin={{ top: 10, right: 12, left: 0, bottom: 4 }}>
                     <defs>
                       <linearGradient id="cashflowFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#3fb67f" stopOpacity={0.4} />
-                        <stop offset="95%" stopColor="#3fb67f" stopOpacity={0.02} />
+                        <stop offset="5%" stopColor="#158058" stopOpacity={0.35} />
+                        <stop offset="95%" stopColor="#80d0c7" stopOpacity={0.04} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(154, 161, 175, 0.14)" vertical={false} />
-                    <XAxis dataKey="shortLabel" tick={{ fill: '#9aa1af', fontSize: 12 }} axisLine={false} tickLine={false} />
-                    <YAxis tickFormatter={formatCompactINR} tick={{ fill: '#9aa1af', fontSize: 12 }} axisLine={false} tickLine={false} width={54} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#dce9ee" vertical={false} />
+                    <XAxis dataKey="shortLabel" tick={{ fill: '#4a6274', fontSize: 12 }} axisLine={false} tickLine={false} />
+                    <YAxis tickFormatter={formatCompactINR} tick={{ fill: '#4a6274', fontSize: 12 }} axisLine={false} tickLine={false} width={54} />
                     <Tooltip content={<CustomChartTooltip />} />
                     <Area
                       type="monotone"
                       dataKey="received"
                       name="Net Inflow"
-                      stroke="#3fb67f"
+                      stroke="#158058"
                       strokeWidth={2.5}
                       fillOpacity={1}
                       fill="url(#cashflowFill)"

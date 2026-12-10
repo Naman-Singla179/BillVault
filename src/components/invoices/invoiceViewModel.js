@@ -1,4 +1,10 @@
-import { calculateTotalPaid, calculateRemaining, formatInvoiceId } from '../../utils/paymentUtils';
+import {
+  calculateTotalPaid,
+  calculateRemaining,
+  formatInvoiceId,
+  resolveInvoiceCustomer,
+} from '../../utils/paymentUtils';
+import { formatMoney } from '../../utils/shareUtils';
 import {
   formatINR,
   parseNumericAmount,
@@ -37,8 +43,9 @@ export function buildInvoiceViewModel({
   payments = [],
   products = [],
 }) {
+  const rawInvoiceId = invoice?.invoiceNumber || invoice?.number || invoice?.id || '';
   const invoiceId = invoice?.id || invoice?.number || '';
-  const invoiceNumber = formatInvoiceId(invoice?.number || invoiceId || '—');
+  const invoiceNumber = formatInvoiceId(rawInvoiceId || '—');
   const status = resolveInvoiceStatus(invoice, payments);
 
   let badgeClass = 'badge-warning';
@@ -91,12 +98,17 @@ export function buildInvoiceViewModel({
 
   const totalPaid = roundCurrency(calculateTotalPaid(payments, invoiceId));
   const remaining = calculateRemaining(rawTotal, totalPaid);
+  const qrAmount = remaining > 0 ? remaining : rawTotal;
 
   const halfTaxRate = roundCurrency(taxRate / 2);
   const halfTaxAmount = roundCurrency(taxAmount / 2);
 
+  const resolvedCustomer = customer?.name
+    ? customer
+    : resolveInvoiceCustomer(invoice, customer ? [customer] : []);
+
   return {
-    invoiceId,
+    invoiceId: rawInvoiceId,
     invoiceNumber,
     date: invoice?.date || '—',
     dueDate: invoice?.dueDate || '—',
@@ -111,10 +123,10 @@ export function buildInvoiceViewModel({
       upiId: business?.upiId || '',
     },
     customer: {
-      name: customer?.name || invoice?.customerName || 'Customer Name',
-      address: customer?.address || invoice?.customerAddress || 'Customer address',
-      phone: customer?.phone || invoice?.customerPhone || '—',
-      email: customer?.email || invoice?.customerEmail || '—',
+      name: resolvedCustomer?.name || invoice?.customerName || 'Customer Name',
+      address: resolvedCustomer?.address || invoice?.customerAddress || 'Customer address',
+      phone: resolvedCustomer?.phone || invoice?.customerPhone || '—',
+      email: resolvedCustomer?.email || invoice?.customerEmail || '—',
       gstin: customer?.gstin || invoice?.customerGstin || '',
     },
     items: enrichedItems,
@@ -133,9 +145,10 @@ export function buildInvoiceViewModel({
       total: rawTotal,
       totalFormatted: formatINR(rawTotal),
       totalPaid,
-      totalPaidFormatted: formatINR(totalPaid),
+      totalPaidFormatted: formatMoney(totalPaid),
       remaining,
-      remainingFormatted: formatINR(remaining),
+      remainingFormatted: formatMoney(remaining),
+      qrAmount,
     },
   };
 }

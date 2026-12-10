@@ -473,14 +473,14 @@ export default function Invoices() {
         cancelText="Cancel"
         danger={true}
       >
-        <p style={{ margin: 0, lineHeight: 1.6, color: 'rgb(209, 213, 219)', fontSize: '14px' }}>
+        <p style={{ margin: 0, lineHeight: 1.6, color: '#4a6274', fontSize: '14px' }}>
           Are you sure you want to delete invoice{' '}
-          <strong style={{ color: 'rgb(233, 234, 238)' }}>
+          <strong style={{ color: '#0f2433' }}>
             {invoiceToDelete ? formatInvoiceId(invoiceToDelete.id) : ''}
           </strong>
           {invoiceToDelete?.customerId ? ` for ${getCustomerName(invoiceToDelete.customerId)}` : ''}?
         </p>
-        <p style={{ margin: '8px 0 0', fontSize: '13px', color: 'rgb(154, 161, 175)' }}>
+        <p style={{ margin: '8px 0 0', fontSize: '13px', color: '#6c8293' }}>
           This action cannot be undone. All invoice details will be permanently removed.
         </p>
       </Modal>

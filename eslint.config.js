@@ -19,7 +19,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/tests/**/*.{js,jsx}'],
+    files: ['src/tests/**', '**/*.test.{js,jsx}'],
     languageOptions: {
       globals: {
         ...globals.browser,

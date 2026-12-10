@@ -19,6 +19,8 @@
   gap: 12px;
   padding: 12px 14px;
   font-size: 14px;
+  color: var(--text-primary);
+  box-shadow: 0 8px 24px rgba(19, 84, 122, 0.14);
   animation: toast-in 0.18s ease-out;
 }
 
@@ -28,26 +30,26 @@
 }
 
 .toast.toast-success {
-  border-left-color: rgb(63, 182, 127);
+  border-left-color: var(--success-color);
 }
 
 .toast.toast-error {
-  border-left-color: rgb(229, 72, 77);
+  border-left-color: var(--danger-color);
 }
 
 .toast.toast-warning {
-  border-left-color: rgb(217, 164, 65);
+  border-left-color: var(--warning-color);
 }
 
 .toast.toast-info {
-  border-left-color: rgb(107, 114, 128);
+  border-left-color: var(--brand-deep);
 }
 
 .toast-close {
   background: none;
   border: none;
-  color: inherit;
-  opacity: 0.7;
+  color: var(--text-secondary);
+  opacity: 0.75;
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
@@ -55,6 +57,7 @@
 
 .toast-close:hover {
   opacity: 1;
+  color: var(--brand-deep);
 }
 
 @keyframes toast-in {

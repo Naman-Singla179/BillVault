@@ -4,6 +4,21 @@
   padding-bottom: 48px;
 }
 
+.placeholder-card {
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.placeholder-card h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.placeholder-card p {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
 .customer-details-header {
   display: flex;
   justify-content: space-between;
@@ -18,13 +33,13 @@
   align-items: center;
   gap: 6px;
   font-size: 13.5px;
-  color: #9aa1af;
+  color: var(--text-secondary);
   text-decoration: none;
   transition: color 0.15s ease;
 }
 
 .customer-details-back:hover {
-  color: #e9eaee;
+  color: var(--brand-deep);
 }
 
 .customer-header-actions {
@@ -35,20 +50,22 @@
 }
 
 .btn-danger-action {
-  color: #e5484d !important;
+  color: var(--danger-color) !important;
 }
 
 .btn-danger-action:hover {
-  background: rgba(229, 72, 77, 0.15) !important;
-  border-color: #e5484d !important;
+  background: var(--danger-bg) !important;
+  border-color: var(--danger-color) !important;
 }
 
 /* Profile Hero Card */
 .customer-profile-hero {
   padding: 24px;
-  background: #191d26;
-  border: 1px solid #262b36;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--brand-deep);
   border-radius: 12px;
+  box-shadow: var(--shadow-card);
   margin-bottom: 24px;
 }
 
@@ -62,9 +79,11 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: rgba(217, 164, 65, 0.15);
-  border: 2px solid rgba(217, 164, 65, 0.3);
-  color: #d9a441;
+  background-color: var(--brand-deep);
+  background-image: var(--brand-gradient);
+  border: 2px solid rgba(128, 208, 199, 0.5);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(10, 35, 52, 0.35);
   font-size: 20px;
   font-weight: 700;
   display: flex;
@@ -77,7 +96,7 @@
   margin: 0;
   font-size: 24px;
   font-weight: 700;
-  color: #e9eaee;
+  color: var(--text-primary);
 }
 
 .customer-hero-contact-chips {
@@ -93,27 +112,27 @@
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: #9aa1af;
-  background: #14171e;
-  border: 1px solid #2b313d;
+  color: var(--text-secondary);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
   padding: 4px 10px;
   border-radius: 6px;
 }
 
 .contact-chip strong {
-  color: #e9eaee;
+  color: var(--text-primary);
 }
 
 .gstin-chip {
-  color: #d9a441;
-  border-color: rgba(217, 164, 65, 0.25);
-  background: rgba(217, 164, 65, 0.08);
+  color: var(--brand-deep);
+  border-color: var(--brand-tint-border);
+  background: var(--brand-tint-bg);
 }
 
 .customer-hero-address {
   margin: 12px 0 0;
   font-size: 13.5px;
-  color: #9aa1af;
+  color: var(--text-secondary);
   line-height: 1.4;
 }
 
@@ -127,9 +146,10 @@
 
 .financial-stat-card {
   padding: 18px 20px;
-  background: #191d26;
-  border: 1px solid #262b36;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 10px;
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
 }
@@ -138,7 +158,7 @@
   font-size: 11.5px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #9aa1af;
+  color: var(--text-secondary);
   font-weight: 600;
   margin-bottom: 4px;
 }
@@ -146,34 +166,35 @@
 .financial-stat-card .stat-value {
   font-size: 24px;
   font-weight: 700;
-  color: #e9eaee;
+  color: var(--text-primary);
   line-height: 1.2;
 }
 
 .financial-stat-card .stat-sub {
   font-size: 11px;
-  color: #6b7280;
+  color: var(--text-muted);
   margin-top: 6px;
 }
 
 .text-success {
-  color: #3fb67f !important;
+  color: var(--success-color) !important;
 }
 
 .text-danger {
-  color: #e5484d !important;
+  color: var(--danger-color) !important;
 }
 
 .text-neutral {
-  color: #e9eaee !important;
+  color: var(--text-primary) !important;
 }
 
 /* Recent Invoices Card */
 .customer-recent-invoices-card {
   padding: 24px;
-  background: #191d26;
-  border: 1px solid #262b36;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
+  box-shadow: var(--shadow-card);
 }
 
 .card-section-header {
@@ -189,17 +210,17 @@
   margin: 0;
   font-size: 18px;
   font-weight: 700;
-  color: #e9eaee;
+  color: var(--text-primary);
 }
 
 .card-section-header p {
   margin: 4px 0 0;
   font-size: 13px;
-  color: #9aa1af;
+  color: var(--text-secondary);
 }
 
 .link-view-all {
-  color: #d9a441;
+  color: var(--brand-deep);
   text-decoration: none;
   font-size: 13.5px;
   font-weight: 600;
@@ -207,7 +228,8 @@
 }
 
 .link-view-all:hover {
-  color: #e6b658;
+  color: var(--brand-deep-hover);
+  text-decoration: underline;
 }
 
 .customer-invoices-table-wrap {
@@ -226,16 +248,16 @@
   font-size: 11.5px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #9aa1af;
-  border-bottom: 1px solid #262b36;
-  background: #191d26;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface-subtle);
 }
 
 .customer-invoices-table td {
   padding: 14px 16px;
   font-size: 13.5px;
-  color: #e9eaee;
-  border-bottom: 1px solid #262b36;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
 }
 
@@ -246,7 +268,7 @@
 .invoice-num-text {
   font-family: monospace, var(--font-mono);
   font-weight: 700;
-  color: #d9a441;
+  color: var(--brand-deep);
 }
 
 .btn-icon-view {
@@ -256,17 +278,17 @@
   padding: 5px 12px;
   font-size: 12px;
   border-radius: 6px;
-  background: #14171e;
-  border: 1px solid #333947;
-  color: #e9eaee;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
   text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn-icon-view:hover {
-  background: #20242f;
-  color: #d9a441;
-  border-color: #d9a441;
+  background: var(--bg-surface-subtle);
+  color: var(--brand-deep);
+  border-color: var(--brand-deep);
 }
 
 /* Responsive */
@@ -296,7 +318,7 @@
 
   .customer-invoices-table tr {
     padding: 14px 0;
-    border-bottom: 1px solid #262b36;
+    border-bottom: 1px solid var(--border-subtle);
   }
 
   .customer-invoices-table td {
@@ -312,7 +334,7 @@
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #9aa1af;
+    color: var(--text-secondary);
     font-weight: 600;
   }
 }

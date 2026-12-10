@@ -3,24 +3,24 @@
 // (see storage.js), and this provider re-reads the changed data, so
 // pages that still call storage.js directly stay in sync too.
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   KEYS,
   STORAGE_EVENT,
+  STORAGE_ERROR_EVENT,
   getCustomers,
-  saveCustomers,
   getInvoices,
   saveInvoices,
   getPayments,
   savePayments,
   getProducts,
-  saveProducts,
   getBusiness,
   saveBusiness,
   getSettings,
   saveSettings,
 } from "../services/storage";
 import { reconcileInvoices } from "../utils/paymentUtils";
+import { useToast } from "./ToastContext";
 import { loadConstructionDemoData } from "../services/demoData";
 
 const AppContext = createContext(null);
@@ -28,23 +28,6 @@ const AppContext = createContext(null);
 // ids can be numbers (customers) or strings (invoice dropdown values)
 function sameId(a, b) {
   return String(a) === String(b);
-}
-
-// ---- Customers ----
-function addCustomer(data) {
-  const customer = { id: Date.now(), ...data };
-  saveCustomers([...getCustomers(), customer]);
-  return customer;
-}
-
-function updateCustomer(id, data) {
-  saveCustomers(
-    getCustomers().map((c) => (sameId(c.id, id) ? { ...c, ...data } : c))
-  );
-}
-
-function deleteCustomer(id) {
-  saveCustomers(getCustomers().filter((c) => !sameId(c.id, id)));
 }
 
 // ---- Invoices ----
@@ -81,23 +64,6 @@ function deletePayment(id) {
   savePayments(getPayments().filter((p) => !sameId(p.id, id)));
 }
 
-// ---- Products ----
-function addProduct(data) {
-  const product = { id: `PRD${Date.now()}`, ...data };
-  saveProducts([...getProducts(), product]);
-  return product;
-}
-
-function updateProduct(id, data) {
-  saveProducts(
-    getProducts().map((p) => (sameId(p.id, id) ? { ...p, ...data } : p))
-  );
-}
-
-function deleteProduct(id) {
-  saveProducts(getProducts().filter((p) => !sameId(p.id, id)));
-}
-
 // ---- Business profile and settings ----
 function setBusinessProfile(data) {
   if (data && Object.keys(data).length > 0) {
@@ -117,8 +83,19 @@ export function AppProvider({ children }) {
   const [businessProfile, setBusinessState] = useState(getBusiness);
   const [settings, setSettingsState] = useState(getSettings);
 
-  // Auto-seed construction data on initial run if storage is empty
+  const toast = useToast();
+
+  // Track which (type+key) combos have already been toasted this session.
+  const shownStorageErrors = useRef(new Set());
+
+  // Auto-seed construction data on initial run if storage is empty (disabled in tests)
   useEffect(() => {
+    const isTestEnv =
+      typeof globalThis !== "undefined" &&
+      (globalThis.process?.env?.NODE_ENV === "test" ||
+        Boolean(globalThis.__BILLVAULT_DISABLE_AUTO_SEED__));
+    if (isTestEnv) return;
+
     const existingCust = getCustomers();
     const existingInv = getInvoices();
     if (existingCust.length === 0 && existingInv.length === 0) {
@@ -171,6 +148,31 @@ export function AppProvider({ children }) {
     }
   }, [invoices, payments]);
 
+  // Listen for storage errors and show a friendly toast once per type+key.
+  useEffect(() => {
+    function handleStorageError(event) {
+      const { key, type } = event.detail ?? {};
+      const dedupKey = `${type}:${key}`;
+      if (shownStorageErrors.current.has(dedupKey)) return;
+      shownStorageErrors.current.add(dedupKey);
+
+      if (type === "write") {
+        toast.error(
+          "Couldn't save your changes. Your browser storage may be full."
+        );
+      } else if (type === "read") {
+        toast.warning(
+          "Some saved data couldn't be read, so defaults are being shown."
+        );
+      }
+    }
+
+    window.addEventListener(STORAGE_ERROR_EVENT, handleStorageError);
+    return () => {
+      window.removeEventListener(STORAGE_ERROR_EVENT, handleStorageError);
+    };
+  }, [toast]);
+
   const value = useMemo(
     () => ({
       customers,
@@ -185,18 +187,14 @@ export function AppProvider({ children }) {
       getInvoicePayments: (invoiceId) =>
         payments.filter((p) => sameId(p.invoiceId, invoiceId)),
 
-      addCustomer,
-      updateCustomer,
-      deleteCustomer,
+      // Customers and products are mutated exclusively through their Redux slices.
+      // AppContext.customers and AppContext.products are read-only localStorage mirrors.
       addInvoice,
       updateInvoice,
       deleteInvoice,
       addPayment,
       updatePayment,
       deletePayment,
-      addProduct,
-      updateProduct,
-      deleteProduct,
       setBusinessProfile,
       updateSettings,
       loadDemoData: () => loadConstructionDemoData(true),
@@ -207,6 +205,7 @@ export function AppProvider({ children }) {
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook is exported next to its provider on purpose
 export function useApp() {
   const context = useContext(AppContext);
   if (!context) {

@@ -63,9 +63,11 @@ describe('Integration: Invoice to Payment Reconciliation Workflow', () => {
     const amountInput = within(formEl).getByPlaceholderText('Enter amount');
     const submitBtn = within(formEl).getByRole('button', { name: /Record Payment/i });
 
-    // Step 1: Attempt overpayment (> 10000) -> rejected cleanly
+    // Step 1: Selecting invoice autofills remaining balance (10000); test overpayment (> 10000) -> rejected cleanly
     await user.selectOptions(invoiceSelect, 'INV-2001');
+    expect(amountInput).toHaveValue(10000);
     await user.type(dateInput, '2026-10-10');
+    await user.clear(amountInput);
     await user.type(amountInput, '12000');
     await user.click(submitBtn);
     expect(screen.getByText(/Amount exceeds remaining balance of ₹10000/i)).toBeInTheDocument();
@@ -84,10 +86,10 @@ describe('Integration: Invoice to Payment Reconciliation Workflow', () => {
     expect(within(revenueCard).getByText('₹4000.00')).toBeInTheDocument();
     expect(within(pendingCard).getByText('₹6000.00')).toBeInTheDocument();
 
-    // Step 3: Record remaining ₹6,000 payment -> transitions to PAID and 0 pending
+    // Step 3: Selecting invoice autofills remaining ₹6,000 -> transitions to PAID and 0 pending
     await user.selectOptions(invoiceSelect, 'INV-2001');
+    expect(amountInput).toHaveValue(6000);
     await user.type(dateInput, '2026-10-12');
-    await user.type(amountInput, '6000');
     await user.click(submitBtn);
 
     await waitFor(() => {

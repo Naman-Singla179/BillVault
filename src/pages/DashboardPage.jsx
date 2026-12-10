@@ -1,8 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { IndianRupee, FileText, Clock, AlertCircle, Sparkles, BarChart3 } from 'lucide-react';
+import { IndianRupee, FileText, Clock, AlertCircle, BarChart3 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { useToast } from '../context/ToastContext';
 import { formatInvoiceId, parseLocalDate, calculateTotalPaid, calculateRemaining } from '../utils/paymentUtils';
 import {
   calculateFinancialSummary,
@@ -31,8 +30,7 @@ function getTrendBadgeClass(direction) {
 
 export default function DashboardPage({ profile }) {
   const navigate = useNavigate();
-  const toast = useToast();
-  const { invoices = [], payments = [], customers = [], loadDemoData } = useApp();
+  const { invoices = [], payments = [], customers = [] } = useApp();
   const [showAllInvoices, setShowAllInvoices] = useState(false);
 
   const stats = useMemo(
@@ -53,18 +51,13 @@ export default function DashboardPage({ profile }) {
   const dueSoonInvoices = useMemo(() => {
     return invoices.filter((inv) => {
       const status = resolveInvoiceStatus(inv, payments);
-      if (status === 'PAID' || status === 'DRAFT') return false;
+      if (status === 'PAID' || status === 'DRAFT' || status === 'CANCELLED') return false;
       const days = getDaysUntilDue(inv.dueDate);
       return days !== null && days >= 0 && days <= 7;
     });
   }, [invoices, payments]);
 
   const allInvoices = useMemo(() => [...invoices].reverse(), [invoices]);
-
-  function handleLoadDemoData() {
-    loadDemoData();
-    toast.success('Construction business demo data loaded successfully!');
-  }
 
   const SUMMARY_CARDS = [
     {
@@ -73,7 +66,7 @@ export default function DashboardPage({ profile }) {
       badge: mom.receivedBadge.text,
       badgeClass: getTrendBadgeClass(mom.receivedBadge.direction),
       value: `₹${stats.totalReceived.toFixed(2)}`,
-      valueColor: 'rgb(63, 182, 127)',
+      valueColor: '#158058',
       icon: <IndianRupee size={20} />,
     },
     {
@@ -82,7 +75,7 @@ export default function DashboardPage({ profile }) {
       badge: mom.billedBadge.text,
       badgeClass: getTrendBadgeClass(mom.billedBadge.direction),
       value: `₹${stats.totalBilled.toFixed(2)}`,
-      valueColor: 'rgb(233, 234, 238)',
+      valueColor: '#0f2433',
       icon: <FileText size={20} />,
     },
     {
@@ -91,7 +84,7 @@ export default function DashboardPage({ profile }) {
       badge: `${stats.pendingCount} unpaid`,
       badgeClass: 'badge-warning',
       value: `₹${stats.pendingAmount.toFixed(2)}`,
-      valueColor: 'rgb(217, 164, 65)',
+      valueColor: '#b4690e',
       icon: <Clock size={20} />,
     },
     {
@@ -100,7 +93,7 @@ export default function DashboardPage({ profile }) {
       badge: `${stats.overdueCount} critical`,
       badgeClass: 'badge-danger',
       value: `₹${stats.overdueAmount.toFixed(2)}`,
-      valueColor: 'rgb(229, 72, 77)',
+      valueColor: '#c9343b',
       isWarning: stats.overdueAmount > 0,
       icon: <AlertCircle size={20} />,
     },
@@ -120,16 +113,6 @@ export default function DashboardPage({ profile }) {
             <p className="dashboard-subtitle">Here is your business financial overview.</p>
           </div>
           <div className="dashboard-header-actions" style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={handleLoadDemoData}
-              title="Re-seed or load full construction business demo data"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-            >
-              <Sparkles size={16} />
-              Load Construction Demo
-            </button>
             <button
               type="button"
               className="btn btn-secondary"
@@ -234,7 +217,7 @@ export default function DashboardPage({ profile }) {
                         </span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ fontWeight: 700, color: 'rgb(217, 164, 65)' }}>
+                        <span style={{ fontWeight: 700, color: '#13547a' }}>
                           ₹{remaining.toFixed(2)}
                         </span>
                         <button
@@ -267,12 +250,12 @@ export default function DashboardPage({ profile }) {
             <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '600px' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid rgb(51, 57, 71)' }}>
-                    <th style={{ padding: '14px 20px', color: 'rgb(154, 161, 175)', fontSize: '13px', fontWeight: 600 }}>ID</th>
-                    <th style={{ padding: '14px 20px', color: 'rgb(154, 161, 175)', fontSize: '13px', fontWeight: 600 }}>Customer</th>
-                    <th style={{ padding: '14px 20px', color: 'rgb(154, 161, 175)', fontSize: '13px', fontWeight: 600 }}>Date</th>
-                    <th style={{ padding: '14px 20px', color: 'rgb(154, 161, 175)', fontSize: '13px', fontWeight: 600 }}>Total</th>
-                    <th style={{ padding: '14px 20px', color: 'rgb(154, 161, 175)', fontSize: '13px', fontWeight: 600 }}>Status</th>
+                  <tr style={{ borderBottom: '1px solid #dce9ee', background: '#f1f7f9' }}>
+                    <th style={{ padding: '14px 20px', color: '#4a6274', fontSize: '13px', fontWeight: 600 }}>ID</th>
+                    <th style={{ padding: '14px 20px', color: '#4a6274', fontSize: '13px', fontWeight: 600 }}>Customer</th>
+                    <th style={{ padding: '14px 20px', color: '#4a6274', fontSize: '13px', fontWeight: 600 }}>Date</th>
+                    <th style={{ padding: '14px 20px', color: '#4a6274', fontSize: '13px', fontWeight: 600 }}>Total</th>
+                    <th style={{ padding: '14px 20px', color: '#4a6274', fontSize: '13px', fontWeight: 600 }}>Status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -281,13 +264,13 @@ export default function DashboardPage({ profile }) {
                     const isLast = index === arr.length - 1;
 
                     const displayStatus = resolveInvoiceStatus(inv, payments);
-                    let statusColor = 'rgb(229, 72, 77)';
-                    if (displayStatus === 'PAID') statusColor = 'rgb(63, 182, 127)';
-                    if (displayStatus === 'PENDING' || displayStatus === 'PARTIALLY PAID') statusColor = 'rgb(217, 164, 65)';
-                    if (displayStatus === 'DRAFT') statusColor = 'rgb(154, 161, 175)';
+                    let statusColor = '#c9343b';
+                    if (displayStatus === 'PAID') statusColor = '#158058';
+                    if (displayStatus === 'PENDING' || displayStatus === 'PARTIALLY PAID') statusColor = '#b4690e';
+                    if (displayStatus === 'DRAFT') statusColor = '#6c8293';
 
                     return (
-                      <tr key={inv.id} style={{ borderBottom: isLast ? 'none' : '1px solid rgb(51, 57, 71)' }}>
+                      <tr key={inv.id} style={{ borderBottom: isLast ? 'none' : '1px solid #dce9ee' }}>
                         <td style={{ padding: '14px 20px' }}>
                           <button
                             type="button"
@@ -296,7 +279,7 @@ export default function DashboardPage({ profile }) {
                               background: 'none',
                               border: 'none',
                               padding: 0,
-                              color: 'rgb(217, 164, 65)',
+                              color: '#13547a',
                               fontFamily: 'monospace',
                               fontWeight: 600,
                               cursor: 'pointer',
@@ -306,13 +289,13 @@ export default function DashboardPage({ profile }) {
                             {formatInvoiceId(inv.id)}
                           </button>
                         </td>
-                        <td style={{ padding: '14px 20px', color: 'rgb(233, 234, 238)', fontWeight: 500 }}>
+                        <td style={{ padding: '14px 20px', color: '#0f2433', fontWeight: 500 }}>
                           {custName}
                         </td>
-                        <td style={{ padding: '14px 20px', color: 'rgb(154, 161, 175)' }}>
+                        <td style={{ padding: '14px 20px', color: '#4a6274' }}>
                           {inv.date || '—'}
                         </td>
-                        <td style={{ padding: '14px 20px', color: 'rgb(233, 234, 238)', fontWeight: 600 }}>
+                        <td style={{ padding: '14px 20px', color: '#0f2433', fontWeight: 600 }}>
                           ₹{Number(inv.total || 0).toFixed(2)}
                         </td>
                         <td style={{ padding: '14px 20px', color: statusColor, fontWeight: 700, fontSize: '12.5px' }}>

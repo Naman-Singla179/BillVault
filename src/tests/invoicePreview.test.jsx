@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { ToastProvider } from '../context/ToastContext';
 import { AppProvider } from '../context/AppContext';
 import InvoicePreview from '../components/invoices/InvoicePreview';
 import InvoicePreviewPage from '../pages/InvoicePreviewPage';
@@ -53,15 +54,17 @@ describe('Multiple Invoice Templates & Print Preview', () => {
   test('renders business profile, customer info, GST, discount, and items in InvoicePreview', () => {
     render(
       <MemoryRouter>
-        <AppProvider>
-          <InvoicePreview
-            business={mockBusiness}
-            customer={mockCustomer}
-            invoice={mockInvoice}
-            items={mockItems}
-            template="modern"
-          />
-        </AppProvider>
+        <ToastProvider>
+          <AppProvider>
+            <InvoicePreview
+              business={mockBusiness}
+              customer={mockCustomer}
+              invoice={mockInvoice}
+              items={mockItems}
+              template="modern"
+            />
+          </AppProvider>
+        </ToastProvider>
       </MemoryRouter>
     );
 
@@ -81,11 +84,13 @@ describe('Multiple Invoice Templates & Print Preview', () => {
 
     render(
       <MemoryRouter initialEntries={['/invoice-preview/INV-0001']}>
-        <AppProvider>
-          <Routes>
-            <Route path="/invoice-preview/:id" element={<InvoicePreviewPage />} />
-          </Routes>
-        </AppProvider>
+        <ToastProvider>
+          <AppProvider>
+            <Routes>
+              <Route path="/invoice-preview/:id" element={<InvoicePreviewPage />} />
+            </Routes>
+          </AppProvider>
+        </ToastProvider>
       </MemoryRouter>
     );
 

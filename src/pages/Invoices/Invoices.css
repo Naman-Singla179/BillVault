@@ -27,9 +27,9 @@
 }
 
 .tab-button {
-  background: transparent;
-  border: 1px solid rgb(38, 43, 54);
-  color: rgb(154, 161, 175);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
   padding: 8px 14px;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -42,21 +42,24 @@
 }
 
 .tab-button:hover {
-  background: rgb(32, 37, 48);
-  color: rgb(233, 234, 238);
+  background: var(--bg-surface-subtle);
+  color: var(--brand-deep);
 }
 
 .tab-button.active {
-  background: rgb(38, 43, 54);
-  color: rgb(233, 234, 238);
-  border-color: rgb(217, 164, 65);
+  background-image: var(--brand-gradient-soft);
+  color: var(--brand-deep);
+  border-color: var(--brand-deep);
+  font-weight: 600;
 }
 
 .tab-badge {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(19, 84, 122, 0.1);
+  color: var(--brand-deep);
   padding: 2px 6px;
   border-radius: 10px;
   font-size: 11px;
+  font-weight: 600;
 }
 
 .invoices-search {
@@ -68,16 +71,17 @@
 .invoices-search input {
   width: 100%;
   padding: 8px 14px;
-  background: rgb(14, 16, 21);
-  border: 1px solid rgb(38, 43, 54);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  color: rgb(233, 234, 238);
+  color: var(--text-primary);
   font-size: 13px;
   outline: none;
 }
 
 .invoices-search input:focus {
-  border-color: rgb(217, 164, 65);
+  border-color: var(--brand-deep);
+  box-shadow: 0 0 0 3px rgba(128, 208, 199, 0.25);
 }
 
 .toolbar-bottom-row {
@@ -87,7 +91,7 @@
   gap: 16px;
   flex-wrap: wrap;
   padding-top: 12px;
-  border-top: 1px solid rgb(38, 43, 54);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .date-filter-group {
@@ -96,13 +100,13 @@
   gap: 10px;
   flex-wrap: wrap;
   font-size: 13px;
-  color: rgb(154, 161, 175);
+  color: var(--text-secondary);
 }
 
 .date-filter-group input[type="date"] {
-  background: rgb(14, 16, 21);
-  border: 1px solid rgb(38, 43, 54);
-  color: rgb(233, 234, 238);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
   padding: 6px 10px;
   border-radius: var(--radius-sm);
   font-size: 12.5px;
@@ -110,7 +114,7 @@
 }
 
 .date-filter-group input[type="date"]:focus {
-  border-color: rgb(217, 164, 65);
+  border-color: var(--brand-deep);
 }
 
 .sort-group {
@@ -118,13 +122,13 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: rgb(154, 161, 175);
+  color: var(--text-secondary);
 }
 
 .sort-group select {
-  background: rgb(14, 16, 21);
-  border: 1px solid rgb(38, 43, 54);
-  color: rgb(233, 234, 238);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
   padding: 6px 12px;
   border-radius: var(--radius-sm);
   font-size: 12.5px;
@@ -133,21 +137,22 @@
 }
 
 .sort-group select:focus {
-  border-color: rgb(217, 164, 65);
+  border-color: var(--brand-deep);
 }
 
 .btn-reset-filters {
   background: transparent;
   border: none;
-  color: rgb(217, 164, 65);
+  color: var(--brand-deep);
   font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
   text-decoration: underline;
   padding: 4px 6px;
 }
 
 .btn-reset-filters:hover {
-  color: rgb(245, 185, 80);
+  color: var(--brand-deep-hover);
 }
 
 .invoices-table-container {
@@ -164,29 +169,29 @@
 
 .invoices-table th {
   padding: 14px 16px;
-  background: rgb(20, 23, 30);
-  color: rgb(154, 161, 175);
+  background: var(--bg-surface-subtle);
+  color: var(--text-secondary);
   font-weight: 600;
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  border-bottom: 1px solid rgb(38, 43, 54);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .invoices-table td {
   padding: 14px 16px;
-  border-bottom: 1px solid rgb(38, 43, 54);
-  color: rgb(233, 234, 238);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
 }
 
 .invoices-table tbody tr:hover {
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--bg-surface-subtle);
 }
 
 .invoice-id-badge {
   font-family: monospace;
   font-weight: 600;
-  color: rgb(217, 164, 65);
+  color: var(--brand-deep);
 }
 
 .status-pill {
@@ -200,27 +205,28 @@
 }
 
 .status-pill.status-paid {
-  background: rgba(63, 182, 127, 0.15);
-  color: rgb(63, 182, 127);
-  border: 1px solid rgba(63, 182, 127, 0.3);
+  background: var(--success-bg);
+  color: var(--success-color);
+  border: 1px solid rgba(21, 128, 88, 0.25);
 }
 
-.status-pill.status-pending {
-  background: rgba(217, 164, 65, 0.15);
-  color: rgb(217, 164, 65);
-  border: 1px solid rgba(217, 164, 65, 0.3);
+.status-pill.status-pending,
+.status-pill.status-partially-paid {
+  background: var(--warning-bg);
+  color: var(--warning-color);
+  border: 1px solid rgba(180, 105, 14, 0.25);
 }
 
 .status-pill.status-overdue {
-  background: rgba(229, 72, 77, 0.15);
-  color: rgb(229, 72, 77);
-  border: 1px solid rgba(229, 72, 77, 0.3);
+  background: var(--danger-bg);
+  color: var(--danger-color);
+  border: 1px solid rgba(201, 52, 59, 0.25);
 }
 
 .status-pill.status-draft {
-  background: rgba(154, 161, 175, 0.15);
-  color: rgb(154, 161, 175);
-  border: 1px solid rgba(154, 161, 175, 0.3);
+  background: var(--bg-surface-subtle);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
 }
 
 .table-actions {
@@ -235,36 +241,38 @@
   font-size: 12px;
   border-radius: 4px;
   cursor: pointer;
-  border: 1px solid rgb(38, 43, 54);
-  background: rgb(20, 23, 30);
-  color: rgb(233, 234, 238);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
   transition: all 0.2s ease;
 }
 
 .action-btn-sm:hover {
-  background: rgb(38, 43, 54);
-  border-color: rgb(217, 164, 65);
+  background: var(--bg-surface-subtle);
+  border-color: var(--brand-deep);
+  color: var(--brand-deep);
 }
 
 .action-btn-danger {
-  color: rgb(229, 72, 77);
-  border-color: rgba(229, 72, 77, 0.3);
+  color: var(--danger-color);
+  border-color: rgba(201, 52, 59, 0.35);
 }
 
 .action-btn-danger:hover {
-  background: rgba(229, 72, 77, 0.15);
-  border-color: rgb(229, 72, 77);
+  background: var(--danger-bg);
+  border-color: var(--danger-color);
+  color: var(--danger-color);
 }
 
 .invoices-empty {
   padding: 48px 24px;
   text-align: center;
-  color: rgb(154, 161, 175);
+  color: var(--text-secondary);
 }
 
 .invoices-empty h3 {
   margin-bottom: 8px;
-  color: rgb(233, 234, 238);
+  color: var(--text-primary);
 }
 
 .invoices-empty p {
@@ -277,19 +285,19 @@
   align-items: center;
   justify-content: space-between;
   padding: 16px 20px;
-  border-top: 1px solid rgb(38, 43, 54);
-  background: rgb(20, 23, 30);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface-subtle);
   gap: 16px;
   flex-wrap: wrap;
 }
 
 .pagination-info {
   font-size: 13px;
-  color: rgb(154, 161, 175);
+  color: var(--text-secondary);
 }
 
 .pagination-info strong {
-  color: rgb(233, 234, 238);
+  color: var(--text-primary);
 }
 
 .pagination-controls {
@@ -311,9 +319,9 @@
   height: 32px;
   padding: 0 8px;
   border-radius: 999px;
-  background: transparent;
-  border: 1px solid rgb(51, 57, 71);
-  color: rgb(233, 234, 238);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
   font-size: 13px;
   font-weight: 600;
   display: inline-flex;
@@ -324,19 +332,22 @@
 }
 
 .pagination-pill:hover:not(.active) {
-  background: rgb(32, 36, 47);
-  border-color: rgb(107, 114, 128);
+  background: var(--bg-surface-hover);
+  border-color: var(--brand-deep);
+  color: var(--brand-deep);
 }
 
 .pagination-pill.active {
-  background: rgb(217, 164, 65);
-  border-color: rgb(217, 164, 65);
-  color: rgb(26, 19, 5);
+  background-color: var(--brand-deep);
+  background-image: var(--brand-gradient);
+  border-color: var(--brand-deep);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(10, 35, 52, 0.35);
   cursor: default;
 }
 
 .pagination-ellipsis {
-  color: rgb(107, 114, 128);
+  color: var(--text-muted);
   font-size: 13px;
   padding: 0 4px;
   user-select: none;
@@ -346,9 +357,9 @@
   height: 32px;
   padding: 0 12px;
   border-radius: 999px;
-  background: transparent;
-  border: 1px solid rgb(51, 57, 71);
-  color: rgb(233, 234, 238);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -359,19 +370,20 @@
 }
 
 .pagination-btn:hover:not(:disabled) {
-  background: rgb(32, 36, 47);
-  border-color: rgb(107, 114, 128);
+  background: var(--bg-surface-hover);
+  border-color: var(--brand-deep);
+  color: var(--brand-deep);
 }
 
 .pagination-btn:disabled {
-  opacity: 0.35;
+  opacity: 0.4;
   cursor: not-allowed;
-  border-color: rgb(38, 43, 54);
+  border-color: var(--border-subtle);
 }
 
 .pagination-pill:focus-visible,
 .pagination-btn:focus-visible {
-  outline: 2px solid rgb(217, 164, 65);
+  outline: 2px solid var(--brand-deep);
   outline-offset: 2px;
 }
 

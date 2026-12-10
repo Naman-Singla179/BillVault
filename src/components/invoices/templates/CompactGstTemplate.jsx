@@ -18,7 +18,7 @@ function CompactGstTemplate({ view }) {
           </p>
         </div>
         <div className="invoice-gst-meta-box">
-          <div><span>Invoice No</span><strong>{invoiceNumber}</strong></div>
+          <div><span>Invoice No</span><strong>Invoice #{invoiceNumber}</strong></div>
           <div><span>Invoice Date</span><strong>{date}</strong></div>
           <div><span>Due Date</span><strong>{dueDate}</strong></div>
           <div>
@@ -93,12 +93,18 @@ function CompactGstTemplate({ view }) {
           </div>
           {business.upiId && (
             <p className="invoice-preview-upi" style={{ marginTop: '10px' }}>
-              UPI Pay: <strong>{business.upiId}</strong>
+              Pay via UPI: <strong>{business.upiId}</strong>
             </p>
           )}
-          {totals.remaining > 0 && (
+          {totals.qrAmount > 0 && (
             <div style={{ marginTop: '10px' }}>
-              <UpiQrCode amount={totals.remaining} invoiceId={invoiceId} size={110} />
+              <UpiQrCode
+                amount={totals.qrAmount}
+                invoiceId={invoiceId}
+                upiId={business.upiId}
+                payeeName={business.name}
+                size={110}
+              />
             </div>
           )}
         </div>
@@ -117,10 +123,10 @@ function CompactGstTemplate({ view }) {
             <span>{totals.discountFormatted}</span>
           </div>
           <div className="invoice-preview-summary-row invoice-preview-summary-total">
-            <span>Invoice Total</span>
+            <span>Total</span>
             <span>{totals.totalFormatted}</span>
           </div>
-          {totals.totalPaid > 0 && (
+          {totals.totalPaid > 0 && totals.remaining > 0 && (
             <>
               <div className="invoice-preview-summary-row">
                 <span>Paid</span>

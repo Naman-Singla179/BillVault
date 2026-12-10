@@ -1,4 +1,5 @@
 export const STORAGE_EVENT = "billvault:storage-changed";
+export const STORAGE_ERROR_EVENT = "billvault:storage-error";
 
 export const KEYS = {
   customers: "billvault_customers",
@@ -18,6 +19,9 @@ function safeGet(key, defaultValue) {
     return JSON.parse(raw);
   } catch (error) {
     console.error(`storage.js: failed to read "${key}", using default.`, error);
+    window.dispatchEvent(
+      new CustomEvent(STORAGE_ERROR_EVENT, { detail: { key, type: "read" } })
+    );
     return defaultValue;
   }
 }
@@ -25,10 +29,18 @@ function safeGet(key, defaultValue) {
 function safeSet(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-    window.dispatchEvent(new CustomEvent(STORAGE_EVENT, { detail: { key } }));
+    // Fire STORAGE_EVENT asynchronously so it never runs inside a Redux reducer
+    // or any other synchronous call stack. STORAGE_ERROR_EVENT remains synchronous
+    // so callers can react to write failures immediately.
+    queueMicrotask(() =>
+      window.dispatchEvent(new CustomEvent(STORAGE_EVENT, { detail: { key } }))
+    );
     return true;
   } catch (error) {
     console.error(`storage.js: failed to save "${key}".`, error);
+    window.dispatchEvent(
+      new CustomEvent(STORAGE_ERROR_EVENT, { detail: { key, type: "write" } })
+    );
     return false;
   }
 }
@@ -246,5 +258,7 @@ export function saveProducts(products) {
 
 export function clearAllData() {
   Object.values(KEYS).forEach((key) => localStorage.removeItem(key));
-  window.dispatchEvent(new CustomEvent(STORAGE_EVENT, { detail: { key: null } }));
+  queueMicrotask(() =>
+    window.dispatchEvent(new CustomEvent(STORAGE_EVENT, { detail: { key: null } }))
+  );
 }

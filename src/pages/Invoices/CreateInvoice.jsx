@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useToast } from '../../context/ToastContext';
-import { getInvoices, saveInvoices } from '../../services/storage';
+import { getInvoices, saveInvoices, getCustomers } from '../../services/storage';
 import { calculateInvoiceTotals } from '../../utils/invoiceUtils';
 import { useSelector } from 'react-redux';
 import { selectProducts } from '../../store/slices/productSlice';
@@ -9,6 +9,7 @@ import { selectProducts } from '../../store/slices/productSlice';
 export default function CreateInvoice({ customers = [], onAddCustomer }) {
   const navigate = useNavigate();
   const { id } = useParams();
+  const location = useLocation();
   const isEditMode = Boolean(id);
   const toast = useToast();
 
@@ -21,7 +22,16 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
     const existing = getInvoices();
     if (id) {
       const foundInvoice = existing.find(inv => String(inv.id) === String(id));
-      if (foundInvoice) return foundInvoice;
+      if (foundInvoice) {
+        const storedCustomers = customers.length > 0 ? customers : getCustomers();
+        const matchedCust = storedCustomers.find(
+          c => String(c.id) === String(foundInvoice.customerId) || c.name === foundInvoice.customerId
+        );
+        return {
+          ...foundInvoice,
+          customerId: foundInvoice.customerName || matchedCust?.name || String(foundInvoice.customerId || ''),
+        };
+      }
     }
 
     let maxNum = 0;
@@ -35,13 +45,19 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
     const nextId = `INV-${String(maxNum + 1).padStart(4, '0')}`;
     const now = new Date();
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    
+
+    const prefillName = location.state?.customerName || '';
+    const prefillId = location.state?.customerId || '';
+    const matchedPrefill = (prefillName || prefillId)
+      ? customers.find(c => String(c.id) === String(prefillId) || c.name === prefillName)
+      : null;
+
     return {
       id: nextId,
-      customerId: '',
-      customerPhone: '',
-      customerEmail: '',
-      customerAddress: '',
+      customerId: matchedPrefill?.name || prefillName || '',
+      customerPhone: matchedPrefill ? (matchedPrefill.phone || '').replace(/\D/g, '').slice(0, 10) : '',
+      customerEmail: matchedPrefill?.email || '',
+      customerAddress: matchedPrefill?.address || '',
       date: today,
       dueDate: '',
       items: [{ id: Date.now(), description: '', quantity: 1, price: 0 }],
@@ -288,15 +304,18 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
     setErrors({});
     setItemErrors({});
 
+    const allInvoices = getInvoices();
+    const matchedCustomer = customers.find(
+      c => String(c.id) === String(invoice.customerId) || c.name.toLowerCase() === String(invoice.customerId).trim().toLowerCase()
+    );
     const invoiceToSave = {
       ...invoice,
+      customerName: matchedCustomer?.name || String(invoice.customerId || '').trim(),
       subtotal: computedTotals.subtotal,
       tax: computedTotals.taxRate,
       discount: computedTotals.discountAmount,
       total: computedTotals.total,
     };
-
-    const allInvoices = getInvoices();
     let updated;
 
     if (isEditMode) {
@@ -464,7 +483,7 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
           </div>
         </div>
 
-        <h3 style={{ marginBottom: '16px', borderBottom: '1px solid rgb(38, 43, 54)', paddingBottom: '8px' }}>
+        <h3 style={{ marginBottom: '16px', borderBottom: '1px solid #dce9ee', paddingBottom: '8px' }}>
           Item Description
         </h3>
 
@@ -559,14 +578,14 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
               type="button" 
               className="btn btn-secondary" 
               onClick={removeSelectedItem} 
-              style={{ borderColor: 'rgb(229, 72, 77)', color: 'rgb(229, 72, 77)' }}
+              style={{ borderColor: '#c9343b', color: '#c9343b' }}
             >
               - Remove Item
             </button>
           )}
         </div>
 
-        <div style={{ background: 'rgb(20, 23, 30)', padding: '16px', borderRadius: '6px', border: '1px solid rgb(51, 57, 71)' }}>
+        <div style={{ background: '#f1f7f9', padding: '16px', borderRadius: '6px', border: '1px solid #dce9ee' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '24px' }}>
 
             <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -576,7 +595,7 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
                 <input type="text" value={computedTotals.subtotal.toFixed(2)} readOnly />
               </div>
 
-              <span style={{ fontSize: '20px', color: 'rgb(107, 114, 128)', marginTop: '18px', fontWeight: 'bold' }}>+</span>
+              <span style={{ fontSize: '20px', color: '#4a6274', marginTop: '18px', fontWeight: 'bold' }}>+</span>
 
               <div className="form-field" style={{ marginBottom: 0, width: '130px' }}>
                 <label>Tax (%)</label>
@@ -595,7 +614,7 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
                 {errors.tax && <span className="field-error">{errors.tax}</span>}
               </div>
 
-              <span style={{ fontSize: '20px', color: 'rgb(107, 114, 128)', marginTop: '18px', fontWeight: 'bold' }}>-</span>
+              <span style={{ fontSize: '20px', color: '#4a6274', marginTop: '18px', fontWeight: 'bold' }}>-</span>
 
               <div className="form-field" style={{ marginBottom: 0, width: '130px' }}>
                 <label>Discount (₹)</label>
@@ -613,13 +632,13 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
                 {errors.discount && <span className="field-error">{errors.discount}</span>}
               </div>
 
-              <span style={{ fontSize: '20px', color: 'rgb(107, 114, 128)', marginTop: '18px', fontWeight: 'bold' }}>=</span>
+              <span style={{ fontSize: '20px', color: '#4a6274', marginTop: '18px', fontWeight: 'bold' }}>=</span>
 
             </div>
 
             <div style={{ display: 'flex', gap: '32px', alignItems: 'center', flexWrap: 'wrap' }}>
               <div style={{ textAlign: 'right', minWidth: '150px' }}>
-                <h2 style={{ color: 'rgb(63, 182, 127)', margin: 0 }}>Total: ₹{computedTotals.total.toFixed(2)}</h2>
+                <h2 style={{ color: '#13547a', margin: 0 }}>Total: ₹{computedTotals.total.toFixed(2)}</h2>
               </div>
               <button 
                 type="submit" 

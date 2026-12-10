@@ -1,28 +1,26 @@
-function viteImportMetaEnvPlugin({ types: t }) {
-  return {
-    visitor: {
-      MemberExpression(path) {
-        if (
-          path.get('object').isMetaProperty() &&
-          path.get('property').isIdentifier({ name: 'env' })
-        ) {
-          path.replaceWith(
-            t.objectExpression([
-              t.objectProperty(t.identifier('DEV'), t.booleanLiteral(false)),
-              t.objectProperty(t.identifier('PROD'), t.booleanLiteral(false)),
-              t.objectProperty(t.identifier('MODE'), t.stringLiteral('test')),
-            ])
-          );
-        }
-      },
-    },
-  };
-}
-
 module.exports = {
   presets: [
     ['@babel/preset-env', { targets: { node: 'current' } }],
     ['@babel/preset-react', { runtime: 'automatic' }],
   ],
-  plugins: [viteImportMetaEnvPlugin],
+  plugins: [
+    function transformImportMeta() {
+      return {
+        visitor: {
+          MetaProperty(path) {
+            if (
+              path.node.meta &&
+              path.node.meta.name === 'import' &&
+              path.node.property &&
+              path.node.property.name === 'meta'
+            ) {
+              path.replaceWithSourceString(
+                '({ url: "", env: { ...process.env, DEV: process.env.NODE_ENV !== "production", MODE: process.env.NODE_ENV || "test" } })'
+              );
+            }
+          },
+        },
+      };
+    },
+  ],
 };

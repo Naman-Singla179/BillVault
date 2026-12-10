@@ -14,22 +14,16 @@ function ModernTemplate({ view }) {
         <div className="invoice-modern-brand-block">
           <div className="invoice-preview-brand">
             <span className="invoice-preview-brand-mark">BV</span>
-            <div>
-              <div className="invoice-modern-biz-title">{business.name}</div>
-              {business.gstin && <div className="invoice-modern-gstin">GSTIN: {business.gstin}</div>}
-            </div>
+            <span>BillVault</span>
           </div>
-          <p className="invoice-modern-biz-contact">
-            {business.address} • {business.phone} • {business.email}
-          </p>
         </div>
 
         <div className="invoice-modern-meta-card">
           <div className="invoice-modern-doc-type">TAX INVOICE</div>
-          <div className="invoice-modern-id">{invoiceNumber}</div>
+          <div className="invoice-modern-id">Invoice #{invoiceNumber}</div>
           <div className="invoice-modern-dates">
-            <span>Issued: {date}</span>
-            {dueDate !== '—' && <span>Due: {dueDate}</span>}
+            <span>Date: {date}</span>
+            {dueDate !== '—' && <span>Due Date: {dueDate}</span>}
           </div>
           <span className={`badge ${badgeClass}`}>{status}</span>
         </div>
@@ -37,16 +31,19 @@ function ModernTemplate({ view }) {
 
       <section className="invoice-modern-parties">
         <div className="invoice-modern-party-card">
-          <span className="invoice-preview-label">Billed By</span>
+          <span className="invoice-preview-label">From</span>
           <p className="invoice-preview-party-name">{business.name}</p>
           <p>{business.address}</p>
-          <p>{business.phone} | {business.email}</p>
+          <p>{business.phone}</p>
+          <p>{business.email}</p>
+          {business.gstin && <p>GSTIN: {business.gstin}</p>}
         </div>
         <div className="invoice-modern-party-card">
-          <span className="invoice-preview-label">Billed To</span>
+          <span className="invoice-preview-label">Bill To</span>
           <p className="invoice-preview-party-name">{customer.name}</p>
           <p>{customer.address}</p>
-          <p>{customer.phone} | {customer.email}</p>
+          <p>{customer.phone}</p>
+          <p>{customer.email}</p>
         </div>
       </section>
 
@@ -84,13 +81,16 @@ function ModernTemplate({ view }) {
       <div className="invoice-modern-bottom">
         <div className="invoice-modern-payment-info">
           <span className="invoice-preview-label">Payment Details</span>
-          {business.upiId && <p className="invoice-preview-upi">UPI ID: <strong>{business.upiId}</strong></p>}
-          {totals.totalPaid > 0 && (
-            <p className="invoice-modern-paid-note">Received so far: {totals.totalPaidFormatted}</p>
-          )}
-          {totals.remaining > 0 && (
+          {business.upiId && <p className="invoice-preview-upi">Pay via UPI: <strong>{business.upiId}</strong></p>}
+          {totals.qrAmount > 0 && (
             <div className="invoice-modern-qr-wrap">
-              <UpiQrCode amount={totals.remaining} invoiceId={invoiceId} size={124} />
+              <UpiQrCode
+                amount={totals.qrAmount}
+                invoiceId={invoiceId}
+                upiId={business.upiId}
+                payeeName={business.name}
+                size={124}
+              />
             </div>
           )}
         </div>
@@ -112,11 +112,17 @@ function ModernTemplate({ view }) {
             <span>Total</span>
             <span>{totals.totalFormatted}</span>
           </div>
-          {totals.remaining > 0 && totals.remaining < totals.total && (
-            <div className="invoice-preview-summary-row invoice-balance-due">
-              <span>Balance Due</span>
-              <span>{totals.remainingFormatted}</span>
-            </div>
+          {totals.totalPaid > 0 && totals.remaining > 0 && (
+            <>
+              <div className="invoice-preview-summary-row">
+                <span>Paid</span>
+                <span>{totals.totalPaidFormatted}</span>
+              </div>
+              <div className="invoice-preview-summary-row invoice-balance-due">
+                <span>Balance Due</span>
+                <span>{totals.remainingFormatted}</span>
+              </div>
+            </>
           )}
         </section>
       </div>

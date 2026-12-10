@@ -12,16 +12,14 @@ function ClassicTemplate({ view }) {
         <div>
           <div className="invoice-preview-brand">
             <span className="invoice-preview-brand-mark">BV</span>
-            <span>{business.name}</span>
+            <span>BillVault</span>
           </div>
-          <p className="invoice-classic-sub">{business.address}</p>
-          {business.gstin && <p className="invoice-classic-sub">GSTIN: {business.gstin}</p>}
         </div>
         <div className="invoice-preview-meta">
           <h2>INVOICE</h2>
-          <p><strong>Invoice #:</strong> {invoiceNumber}</p>
-          <p><strong>Date:</strong> {date}</p>
-          {dueDate !== '—' && <p><strong>Due Date:</strong> {dueDate}</p>}
+          <p>Invoice #{invoiceNumber}</p>
+          <p>Date: {date}</p>
+          {dueDate !== '—' && <p>Due Date: {dueDate}</p>}
         </div>
       </header>
 
@@ -30,16 +28,16 @@ function ClassicTemplate({ view }) {
           <span className="invoice-preview-label">From</span>
           <p className="invoice-preview-party-name">{business.name}</p>
           <p>{business.address}</p>
-          <p>Phone: {business.phone}</p>
-          <p>Email: {business.email}</p>
+          <p>{business.phone}</p>
+          <p>{business.email}</p>
           {business.gstin && <p>GSTIN: {business.gstin}</p>}
         </div>
         <div className="invoice-classic-party-box">
           <span className="invoice-preview-label">Bill To</span>
           <p className="invoice-preview-party-name">{customer.name}</p>
           <p>{customer.address}</p>
-          <p>Phone: {customer.phone}</p>
-          <p>Email: {customer.email}</p>
+          <p>{customer.phone}</p>
+          <p>{customer.email}</p>
         </div>
       </section>
 
@@ -88,13 +86,13 @@ function ClassicTemplate({ view }) {
           <span>{totals.discountFormatted}</span>
         </div>
         <div className="invoice-preview-summary-row invoice-preview-summary-total">
-          <span>Grand Total</span>
+          <span>Total</span>
           <span>{totals.totalFormatted}</span>
         </div>
         {totals.totalPaid > 0 && totals.remaining > 0 && (
           <>
             <div className="invoice-preview-summary-row">
-              <span>Amount Paid</span>
+              <span>Paid</span>
               <span>{totals.totalPaidFormatted}</span>
             </div>
             <div className="invoice-preview-summary-row invoice-balance-due">
@@ -110,7 +108,15 @@ function ClassicTemplate({ view }) {
           <span className={`badge ${badgeClass}`}>{status}</span>
           {business.upiId && <p className="invoice-preview-upi">Pay via UPI: {business.upiId}</p>}
         </div>
-        {totals.remaining > 0 && <UpiQrCode amount={totals.remaining} invoiceId={invoiceId} size={130} />}
+        {totals.qrAmount > 0 && (
+          <UpiQrCode
+            amount={totals.qrAmount}
+            invoiceId={invoiceId}
+            upiId={business.upiId}
+            payeeName={business.name}
+            size={130}
+          />
+        )}
       </footer>
     </article>
   );
