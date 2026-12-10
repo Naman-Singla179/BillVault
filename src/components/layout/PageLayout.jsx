@@ -8,6 +8,7 @@ const TITLES = [
   { match: '/customers', title: 'Customers' },
   { match: '/payments', title: 'Payments' },
   { match: '/products', title: 'Products' },
+  { match: '/reports', title: 'Reports & Analytics' },
   { match: '/business-profile', title: 'Business Profile' },
   { match: '/invoice-preview', title: 'Invoice Preview' },
 ]

@@ -6,7 +6,8 @@ It enables freelancers, contractors, and small businesses to manage products and
 
 ## Features
 
-- **Invoicing & PDF Preview**: Create and edit GST-enabled invoices with line items, HSN/SAC codes, discounts, and printable/Save-as-PDF previews (`InvoicePreviewPage`) embedding a live UPI QR code for the exact remaining balance.
+- **Invoicing, Multiple Templates & PDF Preview**: Create and edit GST-enabled invoices with line items, HSN/SAC codes, discounts, and 3 printable white-paper templates (**Classic Formal**, **Modern Executive**, **Compact GST Tax**) on `InvoicePreviewPage` (`/invoice-preview/:id` & `?invoiceId=`) embedding a live UPI QR code for the exact remaining balance.
+- **Reports & Analytics (`/reports`)**: Lazy-loaded Recharts analytics dashboard (`ReportsPage`) featuring timeframe filtering (`3M`, `6M`, `12M`, `All Time`), CSV export, financial KPI cards with live Month-over-Month trends, Monthly Revenue vs. Billed bar charts, Cash Flow area charts, and a ranked Top Customers table.
 - **Public UPI Pay Links (`/pay`)**: Standalone customer payment page (`PayLinkPage`) reading only URL parameters (`pa`, `pn`, `am`, `tn`) to show a deep `upi://pay` button, UPI ID copy fallback, and desktop QR code without accessing business `localStorage`.
 - **Payment Request Sharing**: Share requests via **WhatsApp**, **Gmail**, or **Copy Message**, with direct **Preview Invoice PDF** / **Download / Print Invoice PDF** shortcuts and a clickable `/pay` URL inside the preview box.
 - **Payment Tracking & Analytics**: Dedicated Overview KPIs (`PaymentKpis`), filterable/sortable transaction history with delete confirmation (`TransactionHistory`, `PaymentDetailsModal`), and overdue-prioritized receivables (`OutstandingBalances`).
@@ -21,11 +22,13 @@ It enables freelancers, contractors, and small businesses to manage products and
   - `AppContext` exposes read-only mirrors for `customers` and `products`, automatically runs `reconcileInvoices` whenever invoices or payments change, and leaves `STORAGE_ERROR_EVENT` synchronous for immediate toast feedback.
 - **Routing & Error Isolation (`src/App.jsx`)**:
   - Public entry routes (`/`, `/auth`, `/pay`) render outside `PageLayout` so `/pay` stays completely standalone for customers.
-  - Authenticated workspace routes (`/dashboard`, `/invoices`, `/customers`, `/products`, `/payments`, `/business-profile`, `/invoice-preview`, plus `*` `NotFoundPage`) render inside `PageLayout`, wrapped by `RouteGuard` (`ErrorBoundary` keyed to `location.pathname`).
+  - Authenticated workspace routes (`/dashboard`, `/invoices`, `/customers`, `/products`, `/payments`, `/reports`, `/business-profile`, `/invoice-preview`, `/invoice-preview/:id`, plus `*` `NotFoundPage`) render inside `PageLayout`, wrapped by `RouteGuard` (`ErrorBoundary` keyed to `location.pathname`).
+- **Financial Precision & Performance (`src/utils/invoiceUtils.js`, `src/utils/paymentUtils.js`)**:
+  - Centralized paise-precision payment/remaining math, timezone-safe local date overdue checks (`parseLocalDate`), and `useMemo` aggregations across Dashboard, Reports, Invoices, and Customer Ledgers.
 
 ## Tech Stack
 
-- **UI**: React 19, React Router DOM 7, Lucide React
+- **UI & Charts**: React 19, React Router DOM 7, Recharts 3, Lucide React
 - **State**: Redux Toolkit (`@reduxjs/toolkit`, `react-redux`) + React Context (`AppContext`, `ToastContext`)
 - **Build & Test**: Vite 8, Jest 30, React Testing Library, ESLint 10
 
