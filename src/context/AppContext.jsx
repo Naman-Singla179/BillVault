@@ -9,7 +9,6 @@ import {
   STORAGE_EVENT,
   STORAGE_ERROR_EVENT,
   getCustomers,
-  saveCustomers,
   getInvoices,
   saveInvoices,
   getPayments,
@@ -29,23 +28,6 @@ const AppContext = createContext(null);
 // ids can be numbers (customers) or strings (invoice dropdown values)
 function sameId(a, b) {
   return String(a) === String(b);
-}
-
-// ---- Customers ----
-function addCustomer(data) {
-  const customer = { id: Date.now(), ...data };
-  saveCustomers([...getCustomers(), customer]);
-  return customer;
-}
-
-function updateCustomer(id, data) {
-  saveCustomers(
-    getCustomers().map((c) => (sameId(c.id, id) ? { ...c, ...data } : c))
-  );
-}
-
-function deleteCustomer(id) {
-  saveCustomers(getCustomers().filter((c) => !sameId(c.id, id)));
 }
 
 // ---- Invoices ----
@@ -205,17 +187,14 @@ export function AppProvider({ children }) {
       getInvoicePayments: (invoiceId) =>
         payments.filter((p) => sameId(p.invoiceId, invoiceId)),
 
-      addCustomer,
-      updateCustomer,
-      deleteCustomer,
+      // Customers and products are mutated exclusively through their Redux slices.
+      // AppContext.customers and AppContext.products are read-only localStorage mirrors.
       addInvoice,
       updateInvoice,
       deleteInvoice,
       addPayment,
       updatePayment,
       deletePayment,
-      // Products are mutated exclusively through the Redux slice (ProductsPage,
-      // CreateInvoice). AppContext.products is a read-only localStorage mirror.
       setBusinessProfile,
       updateSettings,
       loadDemoData: () => loadConstructionDemoData(true),

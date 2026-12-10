@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { useDispatch } from 'react-redux'
 import { useApp } from './context/AppContext'
+import { addCustomer, updateCustomer, deleteCustomer } from './store/slices/customerSlice'
 import ErrorBoundary from './components/common/ErrorBoundary'
 import PageLayout from './components/layout/PageLayout'
 import LandingPage from './pages/LandingPage'
@@ -35,7 +37,15 @@ function RouteGuard({ children }) {
 }
 
 function App() {
-  const { customers, businessProfile, addCustomer, updateCustomer, deleteCustomer, setBusinessProfile } = useApp()
+  const dispatch = useDispatch()
+  const { customers, businessProfile, setBusinessProfile } = useApp()
+
+  const handleAddCustomer = (data) => dispatch(addCustomer(data))
+  const handleUpdateCustomer = (id, data) => {
+    const existing = customers.find((c) => String(c.id) === String(id))
+    dispatch(updateCustomer({ id: existing ? existing.id : id, data }))
+  }
+  const handleDeleteCustomer = (id) => dispatch(deleteCustomer(id))
 
   return (
     <BrowserRouter>
@@ -54,11 +64,11 @@ function App() {
           />
           <Route
             path="invoices/new"
-            element={<RouteGuard><CreateInvoice customers={customers} onAddCustomer={addCustomer} /></RouteGuard>}
+            element={<RouteGuard><CreateInvoice customers={customers} onAddCustomer={handleAddCustomer} /></RouteGuard>}
           />
           <Route
             path="invoices/edit/:id"
-            element={<RouteGuard><CreateInvoice customers={customers} onAddCustomer={addCustomer} /></RouteGuard>}
+            element={<RouteGuard><CreateInvoice customers={customers} onAddCustomer={handleAddCustomer} /></RouteGuard>}
           />
           <Route
             path="customers"
@@ -66,9 +76,9 @@ function App() {
               <RouteGuard>
                 <CustomersPage
                   customers={customers}
-                  onAdd={addCustomer}
-                  onUpdate={updateCustomer}
-                  onDelete={deleteCustomer}
+                  onAdd={handleAddCustomer}
+                  onUpdate={handleUpdateCustomer}
+                  onDelete={handleDeleteCustomer}
                 />
               </RouteGuard>
             }
@@ -79,8 +89,8 @@ function App() {
               <RouteGuard>
                 <CustomerDetailsPage
                   customers={customers}
-                  onUpdate={updateCustomer}
-                  onDelete={deleteCustomer}
+                  onUpdate={handleUpdateCustomer}
+                  onDelete={handleDeleteCustomer}
                 />
               </RouteGuard>
             }
