@@ -561,8 +561,10 @@ export function loadConstructionDemoData(force = true) {
     saveInvoices(CONSTRUCTION_DEMO_INVOICES);
     savePayments(CONSTRUCTION_DEMO_PAYMENTS);
 
-    // Fire generic event to trigger full sync
-    window.dispatchEvent(new CustomEvent(STORAGE_EVENT, { detail: { key: null } }));
+    // Fire generic event asynchronously after storage writes finish
+    queueMicrotask(() =>
+      window.dispatchEvent(new CustomEvent(STORAGE_EVENT, { detail: { key: null } }))
+    );
     return true;
   } catch (err) {
     console.error("Failed to load construction demo data:", err);

@@ -1,36 +1,115 @@
-import { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
-import { getPayments, savePayments, getInvoices, getCustomers } from "../../services/storage";
-import { formatInvoiceId, calculateTotalPaid } from "../../utils/paymentUtils";
+import { useState, useEffect, useRef } from "react";
+import { useLocation, Link } from "react-router-dom";
+import { formatInvoiceId, calculateTotalPaid, calculateRemaining, resolveInvoiceCustomer } from "../../utils/paymentUtils";
+import { formatMoney } from "../../utils/shareUtils";
+import { getInvoices } from "../../services/storage";
+import { useApp } from "../../context/AppContext";
 import { useToast } from "../../context/ToastContext";
 import UpiQrCode from "./UpiQrCode";
+import SharePaymentRequest from "./SharePaymentRequest";
 
 function PaymentForm({ onPaymentAdded }) {
   const location = useLocation();
   const toast = useToast();
-  const [selectedInvoice, setSelectedInvoice] = useState(location.state?.invoiceId || "");
-  const [amount, setAmount] = useState(location.state?.amount || "");
+  const { invoices: allInvoices, customers, payments, addPayment } = useApp();
+
+  const prefillInvoiceId = location.state?.invoiceId || "";
+  const rawPrefillAmount = location.state?.amount;
+
+  const [selectedInput, setSelectedInput] = useState("");
+  const [selectedTouched, setSelectedTouched] = useState(false);
+  const [amountInput, setAmountInput] = useState("");
+  const [amountTouched, setAmountTouched] = useState(false);
+  const [prefillConsumed, setPrefillConsumed] = useState(false);
   const [method, setMethod] = useState("Cash");
   const [date, setDate] = useState("");
   const [error, setError] = useState("");
-  const [allInvoices, setAllInvoices] = useState([]);
-  const [customers, setCustomers] = useState([]);
-  const [payments, setPayments] = useState([]);
 
-  function loadData() {
-    const savedInvoices = getInvoices();
-    const savedCustomers = getCustomers();
-    const savedPayments = getPayments();
+  // Warn once if the prefilled invoice id doesn't exist in EITHER context or storage.
+  const warnedMissingRef = useRef(false);
+  useEffect(() => {
+    if (!prefillInvoiceId || prefillConsumed || warnedMissingRef.current) return;
 
-    setAllInvoices(savedInvoices);
-    setCustomers(savedCustomers);
-    setPayments(savedPayments);
+    const inContext = allInvoices.some(
+      (inv) => String(inv.id) === String(prefillInvoiceId)
+    );
+    const inStorage = getInvoices().some(
+      (inv) => String(inv.id) === String(prefillInvoiceId)
+    );
+
+    if (!inContext && !inStorage) {
+      warnedMissingRef.current = true;
+      toast.info("That invoice couldn't be found.");
+    }
+  }, [prefillInvoiceId, prefillConsumed, allInvoices, toast]);
+
+  // Derive route prefill selection on every render until edited or consumed.
+  const prefillInvoice =
+    !prefillConsumed && prefillInvoiceId
+      ? allInvoices.find((inv) => String(inv.id) === String(prefillInvoiceId))
+      : null;
+
+  const prefillPaid = prefillInvoice
+    ? calculateTotalPaid(payments, prefillInvoice.id)
+    : 0;
+  const prefillRemaining = prefillInvoice
+    ? calculateRemaining(prefillInvoice.total, prefillPaid)
+    : 0;
+
+  const prefillSelected =
+    prefillInvoice && prefillRemaining > 0 ? prefillInvoice.id : "";
+
+  const selectedInvoice =
+    selectedTouched || prefillConsumed ? selectedInput : prefillSelected;
+
+  const currentInvoice = selectedInvoice
+    ? allInvoices.find((inv) => String(inv.id) === String(selectedInvoice))
+    : null;
+  const currentInvoicePaid = currentInvoice
+    ? calculateTotalPaid(payments, currentInvoice.id)
+    : 0;
+  const invoiceRemaining = currentInvoice
+    ? calculateRemaining(currentInvoice.total, currentInvoicePaid)
+    : 0;
+
+  let defaultAmount = "";
+  if (currentInvoice && invoiceRemaining > 0) {
+    const isRoutePrefill =
+      !prefillConsumed &&
+      Boolean(prefillInvoiceId) &&
+      String(currentInvoice.id) === String(prefillInvoiceId);
+    const passedAmount = Number(rawPrefillAmount);
+    const hasValidPassedAmount =
+      isRoutePrefill &&
+      rawPrefillAmount !== "" &&
+      rawPrefillAmount !== null &&
+      rawPrefillAmount !== undefined &&
+      Number.isFinite(passedAmount) &&
+      passedAmount > 0;
+    const targetAmount = hasValidPassedAmount
+      ? Math.min(passedAmount, invoiceRemaining)
+      : invoiceRemaining;
+    const roundedTarget = Math.round(targetAmount * 100) / 100;
+    if (roundedTarget > 0) {
+      defaultAmount = roundedTarget
+        .toFixed(2)
+        .replace(/\.00$/, "")
+        .replace(/(\.\d)0$/, "$1");
+    }
   }
 
-  useEffect(() => {
-    loadData();
-  }, []);
+  const amount = amountTouched ? amountInput : defaultAmount;
+  const currentCustomer = resolveInvoiceCustomer(currentInvoice, customers);
 
+  // ── Invoice availability checks ──────────────────────────────────────────
+  const hasAnyInvoices = allInvoices.length > 0;
+  const invoicesWithBalance = allInvoices.filter((inv) => {
+    const paid = calculateTotalPaid(payments, inv.id);
+    return calculateRemaining(inv.total, paid) > 0;
+  });
+  const hasOutstanding = invoicesWithBalance.length > 0;
+
+  // ── Submission ───────────────────────────────────────────────────────────
   function handleSubmit(event) {
     event.preventDefault();
     setError("");
@@ -47,17 +126,17 @@ function PaymentForm({ onPaymentAdded }) {
       return;
     }
 
-    const invoice = allInvoices.find((inv) => String(inv.id) === String(selectedInvoice));
+    const invoice = allInvoices.find(
+      (inv) => String(inv.id) === String(selectedInvoice)
+    );
     if (!invoice) {
       setError("Selected invoice could not be found.");
       return;
     }
 
-    const existingPayments = getPayments();
+    const alreadyPaid = calculateTotalPaid(payments, selectedInvoice);
 
-    const alreadyPaid = calculateTotalPaid(existingPayments, selectedInvoice);
-
-    const remaining = Math.max(0, Number(invoice.total || 0) - alreadyPaid);
+    const remaining = calculateRemaining(invoice.total, alreadyPaid);
 
     if (numericAmount > remaining) {
       setError(`Amount exceeds remaining balance of ₹${remaining}.`);
@@ -77,26 +156,23 @@ function PaymentForm({ onPaymentAdded }) {
       date: date,
     };
 
-    const updatedPayments = [...existingPayments, newPayment];
-    savePayments(updatedPayments);
+    addPayment(newPayment);
     toast.success("Payment recorded");
 
-    setSelectedInvoice("");
-    setAmount("");
+    setPrefillConsumed(true);
+    setSelectedInput("");
+    setSelectedTouched(false);
+    setAmountInput("");
+    setAmountTouched(false);
     setMethod("Cash");
     setDate("");
-
-    loadData();
 
     if (onPaymentAdded) {
       onPaymentAdded();
     }
   }
 
-  const currentInvoice = allInvoices.find((inv) => String(inv.id) === String(selectedInvoice));
-  const currentInvoicePaid = currentInvoice ? calculateTotalPaid(payments, currentInvoice.id) : 0;
-  const invoiceRemaining = currentInvoice ? Math.max(0, Number(currentInvoice.total) - currentInvoicePaid) : 0;
-
+  // ── Derived display values ───────────────────────────────────────────────
   const enteredAmount = parseFloat(amount);
   const isAmountWithinBalance =
     amount !== "" &&
@@ -107,6 +183,31 @@ function PaymentForm({ onPaymentAdded }) {
   const qrAmount = isAmountWithinBalance ? enteredAmount : invoiceRemaining;
   const qrInvoiceId = currentInvoice ? formatInvoiceId(currentInvoice.id) : "";
 
+  // ── Friendly empty states ────────────────────────────────────────────────
+  if (!hasAnyInvoices) {
+    return (
+      <div className="card empty-state" style={{ padding: "40px 24px" }}>
+        <h3>No invoices yet</h3>
+        <p style={{ marginBottom: "20px" }}>
+          Create an invoice first before recording a payment.
+        </p>
+        <Link to="/invoices" className="btn btn-primary">
+          Go to Invoices
+        </Link>
+      </div>
+    );
+  }
+
+  if (!hasOutstanding) {
+    return (
+      <div className="card empty-state" style={{ padding: "40px 24px" }}>
+        <h3>All invoices are fully paid</h3>
+        <p>There are no outstanding balances to record a payment against.</p>
+      </div>
+    );
+  }
+
+  // ── Normal form ──────────────────────────────────────────────────────────
   return (
     <form onSubmit={handleSubmit} className="card" style={{ padding: "24px" }}>
       <h2 style={{ marginBottom: "16px" }}>Record Payment</h2>
@@ -122,18 +223,20 @@ function PaymentForm({ onPaymentAdded }) {
           <label>Invoice</label>
           <select
             value={selectedInvoice}
-            onChange={(e) => setSelectedInvoice(e.target.value)}
+            onChange={(e) => {
+              setSelectedInput(e.target.value);
+              setSelectedTouched(true);
+              setAmountTouched(false);
+              setAmountInput("");
+            }}
           >
             <option value="">-- Select an invoice --</option>
             {allInvoices.map((invoice) => {
-              const customer = customers.find(
-                (c) => String(c.id) === String(invoice.customerId) || c.name === invoice.customerId
-              );
-              const custName = customer ? customer.name : (invoice.customerName || invoice.customerId || "Unknown");
-              
+              const resolved = resolveInvoiceCustomer(invoice, customers);
+              const custName = resolved.name || "Unknown";
               const alreadyPaid = calculateTotalPaid(payments, invoice.id);
-              const remaining = Number(invoice.total) - alreadyPaid;
-              
+              const remaining = calculateRemaining(invoice.total, alreadyPaid);
+
               if (remaining <= 0) return null;
 
               return (
@@ -173,9 +276,17 @@ function PaymentForm({ onPaymentAdded }) {
           <input
             type="number"
             value={amount}
-            onChange={(e) => setAmount(e.target.value)}
+            onChange={(e) => {
+              setAmountInput(e.target.value);
+              setAmountTouched(true);
+            }}
             placeholder="Enter amount"
           />
+          {selectedInvoice && currentInvoice && (
+            <span style={{ fontSize: "12px", color: "var(--text-secondary)" }}>
+              Remaining balance: {formatMoney(invoiceRemaining)}
+            </span>
+          )}
         </div>
 
         <div className="form-field">
@@ -210,6 +321,15 @@ function PaymentForm({ onPaymentAdded }) {
           </h4>
           <UpiQrCode amount={qrAmount} invoiceId={qrInvoiceId} />
         </div>
+      )}
+
+      {selectedInvoice && currentInvoice && (
+        <SharePaymentRequest
+          invoiceId={qrInvoiceId}
+          amountDue={invoiceRemaining}
+          customer={currentCustomer}
+          dueDate={currentInvoice.dueDate}
+        />
       )}
 
       <div className="form-actions">

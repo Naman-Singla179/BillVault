@@ -81,3 +81,58 @@ export function formatInvoiceId(id) {
   }
   return id;
 }
+
+function firstNonEmpty(...values) {
+  for (const val of values) {
+    if (val === null || val === undefined) continue;
+    const str = String(val).trim();
+    if (str !== '') return str;
+  }
+  return '';
+}
+
+export function resolveInvoiceCustomer(invoice, customers) {
+  if (!invoice || typeof invoice !== 'object') {
+    return { name: '', phone: '', email: '', address: '' };
+  }
+
+  const list = Array.isArray(customers) ? customers : [];
+  const rawId = invoice.customerId;
+  const hasCustomerId =
+    rawId !== null && rawId !== undefined && String(rawId).trim() !== '';
+  const idStr = hasCustomerId ? String(rawId) : '';
+  const idTrimmed = idStr.trim();
+  const idLower = idTrimmed.toLowerCase();
+
+  const matchedById = hasCustomerId
+    ? list.find(
+        (c) =>
+          c &&
+          c.id !== null &&
+          c.id !== undefined &&
+          String(c.id) === idStr
+      )
+    : undefined;
+
+  const matchedByName =
+    !matchedById && hasCustomerId
+      ? list.find(
+          (c) =>
+            c &&
+            typeof c.name === 'string' &&
+            c.name.trim().toLowerCase() === idLower
+        )
+      : undefined;
+
+  const record = matchedById || matchedByName || null;
+
+  const rawNameFallback =
+    !matchedById && hasCustomerId && !/^\d+$/.test(idTrimmed) ? idTrimmed : '';
+
+  return {
+    name: firstNonEmpty(record?.name, invoice.customerName, rawNameFallback),
+    phone: firstNonEmpty(record?.phone, invoice.customerPhone),
+    email: firstNonEmpty(record?.email, invoice.customerEmail),
+    address: firstNonEmpty(record?.address, invoice.customerAddress),
+  };
+}

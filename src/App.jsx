@@ -1,9 +1,14 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { useDispatch } from 'react-redux'
 import { useApp } from './context/AppContext'
+import { addCustomer, updateCustomer, deleteCustomer } from './store/slices/customerSlice'
+import ErrorBoundary from './components/common/ErrorBoundary'
 import PageLayout from './components/layout/PageLayout'
 import LandingPage from './pages/LandingPage'
 import AuthPage from './pages/AuthPage'
 import DashboardPage from './pages/DashboardPage'
+import NotFoundPage from './pages/NotFoundPage'
+import PayLinkPage from './pages/PayLinkPage'
 
 import CustomersPage from './pages/CustomersPage'
 import CustomerDetailsPage from './pages/CustomerDetailsPage'
@@ -17,71 +22,99 @@ import CreateInvoice from './pages/Invoices/CreateInvoice'
 import Payments from './pages/Payments/Payments'
 import './styles/global.css'
 
+/**
+ * Wraps each page with an ErrorBoundary keyed to the current route.
+ * When a page crashes its content area shows the fallback; the navbar
+ * stays visible. Navigating to another route clears the error.
+ */
+function RouteGuard({ children }) {
+  const location = useLocation();
+  return (
+    <ErrorBoundary resetKey={location.pathname}>
+      {children}
+    </ErrorBoundary>
+  );
+}
+
 function App() {
-  const { customers, businessProfile, addCustomer, updateCustomer, deleteCustomer, setBusinessProfile } = useApp()
+  const dispatch = useDispatch()
+  const { customers, businessProfile, setBusinessProfile } = useApp()
+
+  const handleAddCustomer = (data) => dispatch(addCustomer(data))
+  const handleUpdateCustomer = (id, data) => {
+    const existing = customers.find((c) => String(c.id) === String(id))
+    dispatch(updateCustomer({ id: existing ? existing.id : id, data }))
+  }
+  const handleDeleteCustomer = (id) => dispatch(deleteCustomer(id))
 
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/auth" element={<AuthPage />} />
+        <Route path="/" element={<RouteGuard><LandingPage /></RouteGuard>} />
+        <Route path="/auth" element={<RouteGuard><AuthPage /></RouteGuard>} />
+        <Route path="/pay" element={<RouteGuard><PayLinkPage /></RouteGuard>} />
         <Route element={<PageLayout profile={businessProfile} />}>
           <Route
             path="dashboard"
-            element={<DashboardPage profile={businessProfile} />}
+            element={<RouteGuard><DashboardPage profile={businessProfile} /></RouteGuard>}
           />
           <Route
             path="invoices"
-            element={<Invoices />}
+            element={<RouteGuard><Invoices /></RouteGuard>}
           />
           <Route
             path="invoices/new"
-            element={<CreateInvoice customers={customers} onAddCustomer={addCustomer} />}
+            element={<RouteGuard><CreateInvoice customers={customers} onAddCustomer={handleAddCustomer} /></RouteGuard>}
           />
           <Route
             path="invoices/edit/:id"
-            element={<CreateInvoice customers={customers} onAddCustomer={addCustomer} />}
+            element={<RouteGuard><CreateInvoice customers={customers} onAddCustomer={handleAddCustomer} /></RouteGuard>}
           />
           <Route
             path="customers"
             element={
-              <CustomersPage
-                customers={customers}
-                onAdd={addCustomer}
-                onUpdate={updateCustomer}
-                onDelete={deleteCustomer}
-              />
+              <RouteGuard>
+                <CustomersPage
+                  customers={customers}
+                  onAdd={handleAddCustomer}
+                  onUpdate={handleUpdateCustomer}
+                  onDelete={handleDeleteCustomer}
+                />
+              </RouteGuard>
             }
           />
           <Route
             path="customers/:id"
             element={
-              <CustomerDetailsPage
-                customers={customers}
-                onUpdate={updateCustomer}
-                onDelete={deleteCustomer}
-              />
+              <RouteGuard>
+                <CustomerDetailsPage
+                  customers={customers}
+                  onUpdate={handleUpdateCustomer}
+                  onDelete={handleDeleteCustomer}
+                />
+              </RouteGuard>
             }
           />
           <Route
             path="customers/:id/ledger"
-            element={<CustomerLedgerPage customers={customers} />}
+            element={<RouteGuard><CustomerLedgerPage customers={customers} /></RouteGuard>}
           />
           <Route
             path="payments"
-            element={<Payments />}
+            element={<RouteGuard><Payments /></RouteGuard>}
           />
           <Route
             path="products"
-            element={<ProductsPage />}
+            element={<RouteGuard><ProductsPage /></RouteGuard>}
           />
           <Route
             path="business-profile"
-            element={<BusinessProfilePage profile={businessProfile} onSave={setBusinessProfile} />}
+            element={<RouteGuard><BusinessProfilePage profile={businessProfile} onSave={setBusinessProfile} /></RouteGuard>}
           />
-          <Route path="invoice-preview" element={<InvoicePreviewPage />} />
+          <Route path="invoice-preview" element={<RouteGuard><InvoicePreviewPage /></RouteGuard>} />
+          {/* Catch-all: unknown paths inside the layout keep the navbar visible */}
+          <Route path="*" element={<RouteGuard><NotFoundPage /></RouteGuard>} />
         </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   )
