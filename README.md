@@ -1,50 +1,77 @@
 # BillVault
 
-BillVault is a modern, lightweight, and fully client-side invoice and payment tracking application built with **React** and **Vite**.
+BillVault is a client-side billing, invoicing, inventory, customer ledger, and payment tracking web application built with **React 19**, **Vite**, **Redux Toolkit**, and **Browser `localStorage`**.
 
-It allows freelancers, small businesses, and contractors to easily manage their clients, generate invoices, track pending/overdue payments, and monitor their total revenue—all locally within the browser!
+It enables freelancers, contractors, and small businesses to manage products and customers, generate GST-ready invoices with print/PDF previews, share clickable web payment links (`/pay`) with scannable UPI QR codes, and monitor collections, outstanding balances, and KPIs without any backend setup.
 
-## 🚀 Features
+## Features
 
-- **Dynamic Dashboard**: Instantly view your Total Revenue, Total Billed, Pending Payments, and Overdue Amounts at a glance.
-- **Client Management**: Add, edit, and delete customer profiles securely.
-- **Invoice Generation**: Create detailed invoices with auto-incrementing IDs (`INV-1`, `INV-2`), line items, taxes, and discounts.
-- **Payment Tracking**: Record partial or full payments against invoices and track them by payment method (Cash, UPI, Card, etc.). 
-- **100% Local**: No backend or database required! All data is securely persisted directly within your browser's `localStorage`.
-- **Modern UI**: Clean, responsive, and beautiful interface built with pure CSS.
+- **Invoicing & PDF Preview**: Create and edit GST-enabled invoices with line items, HSN/SAC codes, discounts, and printable/Save-as-PDF previews (`InvoicePreviewPage`) embedding a live UPI QR code for the exact remaining balance.
+- **Public UPI Pay Links (`/pay`)**: Standalone customer payment page (`PayLinkPage`) reading only URL parameters (`pa`, `pn`, `am`, `tn`) to show a deep `upi://pay` button, UPI ID copy fallback, and desktop QR code without accessing business `localStorage`.
+- **Payment Request Sharing**: Share requests via **WhatsApp**, **Gmail**, or **Copy Message**, with direct **Preview Invoice PDF** / **Download / Print Invoice PDF** shortcuts and a clickable `/pay` URL inside the preview box.
+- **Payment Tracking & Analytics**: Dedicated Overview KPIs (`PaymentKpis`), filterable/sortable transaction history with delete confirmation (`TransactionHistory`, `PaymentDetailsModal`), and overdue-prioritized receivables (`OutstandingBalances`).
+- **Customer & Inventory Management**: Add, edit, and view customers with per-customer payment ledgers, and manage catalog products/services via Redux Toolkit.
+- **Local Persistence & Resilience**: Data persists in `localStorage` with storage read/write error toasts (`STORAGE_ERROR_EVENT`), automatic invoice status reconciliation, and per-route `ErrorBoundary` protection.
 
-## 🛠️ Tech Stack
+## Core Architecture
 
-- **Frontend Framework**: React 19
-- **Build Tool**: Vite
-- **Routing**: React Router DOM
-- **State Persistence**: Browser `localStorage`
+- **Single-Writer Redux + `localStorage` Sync**:
+  - `products` (`src/store/slices/productSlice.js`) and `customers` (`src/store/slices/customerSlice.js`) are mutated exclusively through Redux Toolkit slices, which persist changes through `src/services/storage.js`.
+  - `storage.js` dispatches `STORAGE_EVENT` asynchronously via `queueMicrotask`, keeping `src/store/index.js` and `AppContext` (`src/context/AppContext.jsx`) synchronized across actions and browser tabs (`storage` event) without dispatching from inside an executing reducer.
+  - `AppContext` exposes read-only mirrors for `customers` and `products`, automatically runs `reconcileInvoices` whenever invoices or payments change, and leaves `STORAGE_ERROR_EVENT` synchronous for immediate toast feedback.
+- **Routing & Error Isolation (`src/App.jsx`)**:
+  - Public entry routes (`/`, `/auth`, `/pay`) render outside `PageLayout` so `/pay` stays completely standalone for customers.
+  - Authenticated workspace routes (`/dashboard`, `/invoices`, `/customers`, `/products`, `/payments`, `/business-profile`, `/invoice-preview`, plus `*` `NotFoundPage`) render inside `PageLayout`, wrapped by `RouteGuard` (`ErrorBoundary` keyed to `location.pathname`).
 
-## 📦 Installation & Setup
+## Tech Stack
 
-1. **Clone the repository** (if applicable) or navigate into the project directory:
-   ```bash
-   cd BillVault
-   ```
+- **UI**: React 19, React Router DOM 7, Lucide React
+- **State**: Redux Toolkit (`@reduxjs/toolkit`, `react-redux`) + React Context (`AppContext`, `ToastContext`)
+- **Build & Test**: Vite 8, Jest 30, React Testing Library, ESLint 10
 
-2. **Install the dependencies:**
-   ```bash
-   npm install
-   ```
+## Available Scripts
 
-3. **Run the development server:**
-   ```bash
-   npm run dev
-   ```
+Install dependencies first:
 
-4. **Open your browser:**
-   Navigate to `http://localhost:5173` to start using BillVault!
+```bash
+npm install
+```
 
-## 📝 Usage Guide
+Run scripts from the project root:
 
-1. **Start by adding a Customer**: Navigate to the **Customers** tab and click "Add Customer".
-2. **Create an Invoice**: Head over to the **Invoices** tab, click "New Invoice", select your newly created customer, and add your billing items.
-3. **Record a Payment**: Once the customer pays, go to the **Payments** tab, select the invoice, and log the exact amount paid. The dashboard and invoice status will update automatically!
+| Script | Command | Description |
+| :--- | :--- | :--- |
+| Dev server | `npm run dev` | Starts Vite development server (configured on port `5173`) |
+| Unit & integration tests | `npm test` | Runs all Jest + React Testing Library test suites |
+| Production build | `npm run build` | Bundles the app into `dist/` and copies `public/_redirects` |
+| Lint | `npm run lint` | Runs ESLint across the repository |
+| Preview build | `npm run preview` | Locally previews the built `dist/` bundle |
 
----
-*Built with ❤️ using React & Vite.*
+## Deployment Guide
+
+Because BillVault uses client-side routing (including shared customer links such as `/pay?pa=...&am=...` and `/invoice-preview?invoiceId=...`), static hosts must rewrite unknown paths to `/index.html` so direct URL opens do not return HTTP 404.
+
+### Vercel
+`vercel.json` at the repository root configures a catch-all SPA rewrite:
+
+```json
+{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
+```
+
+### Netlify / Cloudflare Pages
+`public/_redirects` contains:
+
+```text
+/* /index.html 200
+```
+
+Vite automatically copies `public/_redirects` to `dist/_redirects` during `npm run build`, serving `/index.html` with HTTP `200` for direct visits to `/pay` or any workspace route.
+
+### Optional `VITE_PUBLIC_URL`
+See `.env.example`. When sharing `/pay` links, `buildPayPageUrl` checks `VITE_PUBLIC_URL` (if set) before falling back to `window.location.origin`:
+- **Production deployments (Vercel / Netlify)**: Leave `VITE_PUBLIC_URL=` blank so `window.location.origin` is used automatically.
+- **Local tunnel / preview demos**: Set `VITE_PUBLIC_URL=https://your-public-domain.example` in a local `.env` file (not committed) so shared `/pay` URLs generate as clickable HTTPS links in WhatsApp and Gmail.

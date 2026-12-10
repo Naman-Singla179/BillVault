@@ -244,6 +244,44 @@ describe('buildPayPageUrl', () => {
     expect(url).toBe(`${window.location.origin}/pay?pa=x%40y&pn=Test&am=100.00`);
   });
 
+  test('uses globalThis.__BILLVAULT_PUBLIC_URL__ or process.env.VITE_PUBLIC_URL when origin is omitted', () => {
+    const prevGlobal = globalThis.__BILLVAULT_PUBLIC_URL__;
+    const prevEnv = globalThis.process.env.VITE_PUBLIC_URL;
+    try {
+      globalThis.__BILLVAULT_PUBLIC_URL__ = 'https://demo.ngrok.io///';
+      expect(
+        buildPayPageUrl({ upiId: 'x@y', name: 'Test', amount: 100 })
+      ).toBe('https://demo.ngrok.io/pay?pa=x%40y&pn=Test&am=100.00');
+
+      delete globalThis.__BILLVAULT_PUBLIC_URL__;
+      globalThis.process.env.VITE_PUBLIC_URL = 'https://billvault.vercel.app/';
+      expect(
+        buildPayPageUrl({ upiId: 'x@y', name: 'Test', amount: 100 })
+      ).toBe('https://billvault.vercel.app/pay?pa=x%40y&pn=Test&am=100.00');
+
+      // Explicit origin still overrides configured public URL
+      expect(
+        buildPayPageUrl({
+          upiId: 'x@y',
+          name: 'Test',
+          amount: 100,
+          origin: 'https://explicit.example',
+        })
+      ).toBe('https://explicit.example/pay?pa=x%40y&pn=Test&am=100.00');
+    } finally {
+      if (prevGlobal === undefined) {
+        delete globalThis.__BILLVAULT_PUBLIC_URL__;
+      } else {
+        globalThis.__BILLVAULT_PUBLIC_URL__ = prevGlobal;
+      }
+      if (prevEnv === undefined) {
+        delete globalThis.process.env.VITE_PUBLIC_URL;
+      } else {
+        globalThis.process.env.VITE_PUBLIC_URL = prevEnv;
+      }
+    }
+  });
+
   test('returns null when origin is empty/null, UPI ID is invalid, or amount is invalid', () => {
     expect(
       buildPayPageUrl({ upiId: 'x@y', amount: 100, origin: '' })

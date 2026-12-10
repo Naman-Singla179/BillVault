@@ -43,11 +43,13 @@ function setup({ customer = CUSTOMER_FULL, amountDue = 1500 } = {}) {
 }
 
 describe('SharePaymentRequest', () => {
-  test('renders WhatsApp link, Email link, and Copy button', () => {
-    setup();
+  test('renders WhatsApp link, Gmail link, and Copy button without a mailto Email link', () => {
+    const { container } = setup();
     expect(screen.getByRole('link', { name: /whatsapp/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /email/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^gmail$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /copy message/i })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^email$/i })).toBeNull();
+    expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
   });
 
   test('WhatsApp link has correct href with phone number', () => {
@@ -56,10 +58,12 @@ describe('SharePaymentRequest', () => {
     expect(link.href).toMatch(/wa\.me\/919876543210/);
   });
 
-  test('Email link has correct mailto href with recipient', () => {
+  test('Gmail link has correct mail.google.com compose href with recipient', () => {
     setup();
-    const link = screen.getByRole('link', { name: /email/i });
-    expect(link.href).toMatch(/mailto:riya@example\.com/);
+    const link = screen.getByRole('link', { name: /^gmail$/i });
+    const gmailUrl = new URL(link.href);
+    expect(gmailUrl.host).toBe('mail.google.com');
+    expect(gmailUrl.searchParams.get('to')).toBe('riya@example.com');
   });
 
   test('phone hint appears when customer has no valid phone', () => {
@@ -122,7 +126,7 @@ describe('SharePaymentRequest', () => {
     expect(screen.queryByText(/share payment request/i)).toBeNull();
   });
 
-  test('Email anchor has no target="_blank", Gmail link uses mail.google.com, and preview shows web pay link', async () => {
+  test('does not render mailto Email link or obsolete hint, Gmail link works, and preview renders clickable Pay link', async () => {
     const user = userEvent.setup();
     const writeText = jest.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
@@ -130,10 +134,13 @@ describe('SharePaymentRequest', () => {
       configurable: true,
     });
 
-    setup();
+    const { container } = setup();
 
-    const emailLink = screen.getByRole('link', { name: /^email$/i });
-    expect(emailLink).not.toHaveAttribute('target', '_blank');
+    expect(screen.queryByRole('link', { name: /^email$/i })).toBeNull();
+    expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
+    expect(
+      screen.queryByText(/nothing opened\? use gmail or copy message\./i)
+    ).toBeNull();
 
     const gmailLink = screen.getByRole('link', { name: /^gmail$/i });
     expect(gmailLink).toHaveAttribute('target', '_blank');
@@ -144,12 +151,18 @@ describe('SharePaymentRequest', () => {
     expect(gmailUrl.searchParams.get('body')).toContain('/pay?pa=testco%40upi');
     expect(gmailUrl.searchParams.get('body')).not.toContain('upi://');
 
-    expect(
-      screen.getByText(/nothing opened\? use gmail or copy message\./i)
-    ).toBeInTheDocument();
+    const previewBox = container.querySelector('.share-request__preview');
+    expect(previewBox).toBeInTheDocument();
+    expect(previewBox).toHaveTextContent(/Pay here: https?:\/\/.+\/pay\?pa=testco%40upi/);
 
-    const payLine = screen.getByText(/Pay here: https?:\/\/.+\/pay\?pa=testco%40upi/);
-    expect(payLine).toBeInTheDocument();
+    const clickablePayLink = previewBox.querySelector('a.share-request__pay-link');
+    expect(clickablePayLink).toBeInTheDocument();
+    expect(clickablePayLink).toHaveAttribute('target', '_blank');
+    expect(clickablePayLink).toHaveAttribute('rel', expect.stringContaining('noopener'));
+    expect(clickablePayLink.getAttribute('href')).toMatch(
+      /^https?:\/\/.+\/pay\?pa=testco%40upi/
+    );
+    expect(clickablePayLink.textContent).toBe(clickablePayLink.getAttribute('href'));
 
     await user.click(screen.getByRole('button', { name: /copy message/i }));
     expect(writeText).toHaveBeenCalledTimes(1);
@@ -185,7 +198,7 @@ describe('SharePaymentRequest', () => {
     );
 
     expect(
-      screen.getByText(/save the invoice pdf \(with the upi qr code inside\)/i)
+      screen.getByText(/save the invoice pdf \(with the upi qr code inside\) to attach and send on whatsapp or gmail\./i)
     ).toBeInTheDocument();
   });
 

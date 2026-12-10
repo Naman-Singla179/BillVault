@@ -186,8 +186,8 @@ describe('PaymentForm autofill, helper line, and Share customer resolution', () 
     expect(screen.getByRole('link', { name: /whatsapp/i }).href).toMatch(
       /wa\.me\/919876501234/
     );
-    expect(screen.getByRole('link', { name: /email/i }).href).toMatch(
-      /mailto:accounts@surya\.example/
+    expect(screen.getByRole('link', { name: /^gmail$/i }).href).toMatch(
+      /mail\.google\.com\/mail\/.*to=accounts%40surya\.example/
     );
     expect(screen.queryByText(/No valid phone/i)).toBeNull();
     expect(screen.queryByText(/No valid email/i)).toBeNull();
