@@ -1,5 +1,7 @@
 import { Outlet, useLocation } from 'react-router-dom'
 import Navbar from './Navbar'
+import ErrorState from '../common/ErrorState'
+import { useApp } from '../../context/AppContext'
 import './PageLayout.css'
 
 const TITLES = [
@@ -20,13 +22,33 @@ function getTitle(pathname) {
 
 function PageLayout({ profile }) {
   const location = useLocation()
+  const { workspaceLoading, workspaceError, refreshWorkspace } = useApp()
 
   return (
     <div className="app-shell">
       <div className="app-shell-main">
         <Navbar title={getTitle(location.pathname)} profile={profile} />
         <main className="app-shell-content">
-          <Outlet />
+          {workspaceLoading ? (
+            <div
+              className="page"
+              style={{ textAlign: 'center', padding: '56px 24px', color: 'var(--text-secondary)' }}
+              role="status"
+            >
+              Syncing your cloud workspace...
+            </div>
+          ) : workspaceError ? (
+            <div className="page">
+              <ErrorState
+                title="Could not sync cloud workspace"
+                message={workspaceError}
+                primaryLabel="Retry Sync"
+                onPrimary={refreshWorkspace}
+              />
+            </div>
+          ) : (
+            <Outlet />
+          )}
         </main>
       </div>
     </div>

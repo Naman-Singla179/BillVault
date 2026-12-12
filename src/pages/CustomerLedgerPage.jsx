@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom'
-import { getInvoices, getPayments, getCustomers } from '../services/storage'
+import { useApp } from '../context/AppContext'
 import {
   formatInvoiceId,
   calculateTotalPaid,
@@ -78,12 +78,10 @@ function calculateInvoiceAging(customerInvoices, payments) {
 
 function CustomerLedgerPage({ customers = [] }) {
   const { id } = useParams()
+  const { invoices = [], payments = [], customers: ctxCustomers = [] } = useApp()
 
-  const allCustomers = customers.length > 0 ? customers : getCustomers()
+  const allCustomers = customers.length > 0 ? customers : ctxCustomers
   const customer = allCustomers.find((c) => String(c.id) === String(id))
-
-  const invoices = getInvoices()
-  const payments = getPayments()
 
   if (!customer) {
     return (

@@ -40,4 +40,8 @@ if (typeof URL !== 'undefined') {
 
 beforeEach(() => {
   localStorage.clear();
+  if (typeof sessionStorage !== 'undefined') {
+    sessionStorage.clear();
+  }
+  delete globalThis.__BILLVAULT_SUPABASE_CLIENT__;
 });

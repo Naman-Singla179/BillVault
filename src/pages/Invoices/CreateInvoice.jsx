@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useToast } from '../../context/ToastContext';
-import { getInvoices, saveInvoices, getCustomers } from '../../services/storage';
+import { useApp } from '../../context/AppContext';
 import { calculateInvoiceTotals } from '../../utils/invoiceUtils';
 import { useSelector } from 'react-redux';
 import { selectProducts } from '../../store/slices/productSlice';
@@ -12,6 +12,8 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
   const location = useLocation();
   const isEditMode = Boolean(id);
   const toast = useToast();
+  const { invoices: appInvoices = [], customers: appCustomers = [], addInvoice, updateInvoice } = useApp();
+  const customerList = customers.length > 0 ? customers : appCustomers;
 
   const [selectedRowId, setSelectedRowId] = useState(null);
   const catalogProducts = useSelector(selectProducts);
@@ -19,12 +21,11 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
   const [itemErrors, setItemErrors] = useState({});
 
   const [invoice, setInvoice] = useState(() => {
-    const existing = getInvoices();
+    const existing = appInvoices;
     if (id) {
       const foundInvoice = existing.find(inv => String(inv.id) === String(id));
       if (foundInvoice) {
-        const storedCustomers = customers.length > 0 ? customers : getCustomers();
-        const matchedCust = storedCustomers.find(
+        const matchedCust = customerList.find(
           c => String(c.id) === String(foundInvoice.customerId) || c.name === foundInvoice.customerId
         );
         return {
@@ -49,7 +50,7 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
     const prefillName = location.state?.customerName || '';
     const prefillId = location.state?.customerId || '';
     const matchedPrefill = (prefillName || prefillId)
-      ? customers.find(c => String(c.id) === String(prefillId) || c.name === prefillName)
+      ? customerList.find(c => String(c.id) === String(prefillId) || c.name === prefillName)
       : null;
 
     return {
@@ -304,8 +305,7 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
     setErrors({});
     setItemErrors({});
 
-    const allInvoices = getInvoices();
-    const matchedCustomer = customers.find(
+    const matchedCustomer = customerList.find(
       c => String(c.id) === String(invoice.customerId) || c.name.toLowerCase() === String(invoice.customerId).trim().toLowerCase()
     );
     const invoiceToSave = {
@@ -316,26 +316,23 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
       discount: computedTotals.discountAmount,
       total: computedTotals.total,
     };
-    let updated;
 
     if (isEditMode) {
-      updated = allInvoices.map(inv => String(inv.id) === String(id) ? invoiceToSave : inv);
+      updateInvoice(id, invoiceToSave);
     } else {
-      updated = [...allInvoices, invoiceToSave];
+      addInvoice(invoiceToSave);
     }
 
-    saveInvoices(updated);
-
     if (onAddCustomer && invoice.customerId) {
-      const exists = customers.some(
+      const exists = customerList.some(
         c => String(c.id) === String(invoice.customerId) || c.name.toLowerCase() === invoice.customerId.toLowerCase()
       );
       if (!exists) {
-        onAddCustomer({ 
-          name: invoice.customerId, 
-          email: invoice.customerEmail, 
-          phone: invoice.customerPhone, 
-          address: invoice.customerAddress 
+        onAddCustomer({
+          name: invoice.customerId,
+          email: invoice.customerEmail,
+          phone: invoice.customerPhone,
+          address: invoice.customerAddress
         });
       }
     }

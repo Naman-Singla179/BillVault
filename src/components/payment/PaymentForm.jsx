@@ -4,6 +4,7 @@ import { formatInvoiceId, calculateTotalPaid, calculateRemaining, resolveInvoice
 import { formatMoney } from "../../utils/shareUtils";
 import { getInvoices } from "../../services/storage";
 import { useApp } from "../../context/AppContext";
+import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import UpiQrCode from "./UpiQrCode";
 import SharePaymentRequest from "./SharePaymentRequest";
@@ -11,6 +12,7 @@ import SharePaymentRequest from "./SharePaymentRequest";
 function PaymentForm({ onPaymentAdded }) {
   const location = useLocation();
   const toast = useToast();
+  const { isCloudMode } = useAuth();
   const { invoices: allInvoices, customers, payments, addPayment } = useApp();
 
   const prefillInvoiceId = location.state?.invoiceId || "";
@@ -33,7 +35,7 @@ function PaymentForm({ onPaymentAdded }) {
     const inContext = allInvoices.some(
       (inv) => String(inv.id) === String(prefillInvoiceId)
     );
-    const inStorage = getInvoices().some(
+    const inStorage = !isCloudMode && getInvoices().some(
       (inv) => String(inv.id) === String(prefillInvoiceId)
     );
 
@@ -41,7 +43,7 @@ function PaymentForm({ onPaymentAdded }) {
       warnedMissingRef.current = true;
       toast.info("That invoice couldn't be found.");
     }
-  }, [prefillInvoiceId, prefillConsumed, allInvoices, toast]);
+  }, [prefillInvoiceId, prefillConsumed, allInvoices, isCloudMode, toast]);
 
   // Derive route prefill selection on every render until edited or consumed.
   const prefillInvoice =

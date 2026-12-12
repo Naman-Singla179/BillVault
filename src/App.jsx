@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
+import { useAuth } from './context/AuthContext'
 import { useApp } from './context/AppContext'
 import { addCustomer, updateCustomer, deleteCustomer } from './store/slices/customerSlice'
 import ErrorBoundary from './components/common/ErrorBoundary'
@@ -13,18 +14,17 @@ import PayLinkPage from './pages/PayLinkPage'
 
 import CustomersPage from './pages/CustomersPage'
 import CustomerDetailsPage from './pages/CustomerDetailsPage'
-import CustomerLedgerPage from './pages/CustomerLedgerPage'
-import ProductsPage from './pages/ProductsPage'
 
-import BusinessProfilePage from './pages/BusinessProfilePage'
-import InvoicePreviewPage from './pages/InvoicePreviewPage'
-import Invoices from './pages/Invoices/Invoices'
-import CreateInvoice from './pages/Invoices/CreateInvoice'
-import Payments from './pages/Payments/Payments'
-import './styles/global.css'
-
-// Lazy-load the heavy Recharts analytics bundle so initial routes stay lightweight
+// Lazy-load secondary workspace routes so initial routes stay lightweight
 const ReportsPage = lazy(() => import('./pages/ReportsPage'))
+const Invoices = lazy(() => import('./pages/Invoices/Invoices'))
+const CreateInvoice = lazy(() => import('./pages/Invoices/CreateInvoice'))
+const Payments = lazy(() => import('./pages/Payments/Payments'))
+const ProductsPage = lazy(() => import('./pages/ProductsPage'))
+const InvoicePreviewPage = lazy(() => import('./pages/InvoicePreviewPage'))
+const CustomerLedgerPage = lazy(() => import('./pages/CustomerLedgerPage'))
+const BusinessProfilePage = lazy(() => import('./pages/BusinessProfilePage'))
+import './styles/global.css'
 
 function PageFallback() {
   return (
@@ -43,9 +43,30 @@ function RouteGuard({ children }) {
   const location = useLocation();
   return (
     <ErrorBoundary resetKey={location.pathname}>
-      {children}
+      <Suspense fallback={<PageFallback />}>
+        {children}
+      </Suspense>
     </ErrorBoundary>
   );
+}
+
+/**
+ * Protects authenticated workspace routes while keeping /, /auth, and /pay public.
+ * Allows either a signed-in Supabase user or explicit Demo Workspace access.
+ */
+function ProtectedRoute({ children }) {
+  const { authLoading, isAuthenticated } = useAuth();
+  const location = useLocation();
+
+  if (authLoading) {
+    return <PageFallback />;
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/auth" replace state={{ from: `${location.pathname}${location.search}` }} />;
+  }
+
+  return children;
 }
 
 function App() {
@@ -65,7 +86,13 @@ function App() {
         <Route path="/" element={<RouteGuard><LandingPage /></RouteGuard>} />
         <Route path="/auth" element={<RouteGuard><AuthPage /></RouteGuard>} />
         <Route path="/pay" element={<RouteGuard><PayLinkPage /></RouteGuard>} />
-        <Route element={<PageLayout profile={businessProfile} />}>
+        <Route
+          element={
+            <ProtectedRoute>
+              <PageLayout profile={businessProfile} />
+            </ProtectedRoute>
+          }
+        >
           <Route
             path="dashboard"
             element={<RouteGuard><DashboardPage profile={businessProfile} /></RouteGuard>}
@@ -123,9 +150,7 @@ function App() {
             path="reports"
             element={
               <RouteGuard>
-                <Suspense fallback={<PageFallback />}>
-                  <ReportsPage />
-                </Suspense>
+                <ReportsPage />
               </RouteGuard>
             }
           />

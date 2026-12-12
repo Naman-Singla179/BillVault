@@ -1,8 +1,8 @@
 # BillVault
 
-BillVault is a client-side billing, invoicing, inventory, customer ledger, and payment tracking web application built with **React 19**, **Vite**, **Redux Toolkit**, and **Browser `localStorage`**.
+BillVault is a client-side billing, invoicing, inventory, customer ledger, and payment tracking web application built with **React 19**, **Vite**, **Redux Toolkit**, **Supabase (Auth + PostgreSQL REST API)**, and **Browser `localStorage` (Demo Mode)**.
 
-It enables freelancers, contractors, and small businesses to manage products and customers, generate GST-ready invoices with print/PDF previews, share clickable web payment links (`/pay`) with scannable UPI QR codes, and monitor collections, outstanding balances, and KPIs without any backend setup.
+It enables freelancers, contractors, and small businesses to sign in with Supabase Auth to sync data across browsers/devices (or explore offline in **Demo Workspace**), generate GST-ready invoices with print/PDF previews, share clickable web payment links (`/pay`) with scannable UPI QR codes, and monitor collections, outstanding balances, and KPIs.
 
 ## Features
 
@@ -12,7 +12,7 @@ It enables freelancers, contractors, and small businesses to manage products and
 - **Payment Request Sharing**: Share requests via **WhatsApp**, **Gmail**, or **Copy Message**, with direct **Preview Invoice PDF** / **Download / Print Invoice PDF** shortcuts and a clickable `/pay` URL inside the preview box.
 - **Payment Tracking & Analytics**: Dedicated Overview KPIs (`PaymentKpis`), filterable/sortable transaction history with delete confirmation (`TransactionHistory`, `PaymentDetailsModal`), and overdue-prioritized receivables (`OutstandingBalances`).
 - **Customer & Inventory Management**: Add, edit, and view customers with per-customer payment ledgers, and manage catalog products/services via Redux Toolkit.
-- **Local Persistence & Resilience**: Data persists in `localStorage` with storage read/write error toasts (`STORAGE_ERROR_EVENT`), automatic invoice status reconciliation, and per-route `ErrorBoundary` protection.
+- **Cloud Auth & Postgres Sync (`Supabase`) + Demo Mode**: Email/password sign-up & sign-in via Supabase Auth (`AuthContext`, `ProtectedRoute`), per-user PostgreSQL persistence with Row Level Security (`supabase/schema.sql`) and loading/retry error states, plus 1-click **Demo Workspace** fallback backed by `localStorage` (`STORAGE_ERROR_EVENT`).
 
 ## Core Architecture
 
@@ -29,7 +29,7 @@ It enables freelancers, contractors, and small businesses to manage products and
 ## Tech Stack
 
 - **UI & Charts**: React 19, React Router DOM 7, Recharts 3, Lucide React
-- **State**: Redux Toolkit (`@reduxjs/toolkit`, `react-redux`) + React Context (`AppContext`, `ToastContext`)
+- **State & Backend**: Redux Toolkit (`@reduxjs/toolkit`, `react-redux`), React Context (`AuthContext`, `AppContext`, `ToastContext`), Supabase JS (`@supabase/supabase-js` + Postgres REST + RLS)
 - **Build & Test**: Vite 8, Jest 30, React Testing Library, ESLint 10
 
 ## Available Scripts
@@ -73,6 +73,12 @@ Because BillVault uses client-side routing (including shared customer links such
 ```
 
 Vite automatically copies `public/_redirects` to `dist/_redirects` during `npm run build`, serving `/index.html` with HTTP `200` for direct visits to `/pay` or any workspace route.
+
+### Supabase Setup (Cloud Auth & Postgres Sync)
+1. Create a free Supabase project and run [supabase/schema.sql](supabase/schema.sql) in **Supabase Dashboard → SQL Editor** to create the 5 tables (`business_profiles`, `customers`, `products`, `invoices`, `payments`) with `auth.uid() = user_id` RLS policies.
+2. In **Authentication → Providers → Email**, disable **Confirm email** for instant sign-up during demos (or verify inbox emails).
+3. In **Authentication → URL Configuration**, add `http://localhost:5173/**` and your live Vercel/Netlify domain (`https://your-site.vercel.app/**`).
+4. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to your local `.env` file and your Vercel/Netlify **Environment Variables** before deploying. *(If unset, BillVault automatically runs in local Demo Workspace mode.)*
 
 ### Optional `VITE_PUBLIC_URL`
 See `.env.example`. When sharing `/pay` links, `buildPayPageUrl` checks `VITE_PUBLIC_URL` (if set) before falling back to `window.location.origin`:

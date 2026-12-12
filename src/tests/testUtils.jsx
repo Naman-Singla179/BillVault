@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import userEvent from '@testing-library/user-event';
 import { ToastProvider } from '../context/ToastContext';
+import { AuthProvider } from '../context/AuthContext';
 import { AppProvider } from '../context/AppContext';
 import { store } from '../store';
 import {
@@ -21,9 +22,11 @@ export function renderWithProviders(ui, { route = '/', ...renderOptions } = {}) 
       <Provider store={store}>
         <MemoryRouter initialEntries={[route]}>
           <ToastProvider>
-            <AppProvider>
-              {children}
-            </AppProvider>
+            <AuthProvider>
+              <AppProvider>
+                {children}
+              </AppProvider>
+            </AuthProvider>
           </ToastProvider>
         </MemoryRouter>
       </Provider>

@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
-import { NavLink, Link, useLocation } from 'react-router-dom'
+import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom'
 import { LogOut, Menu, X } from 'lucide-react'
+import { useAuth } from '../../context/AuthContext'
+import { useToast } from '../../context/ToastContext'
 import './Navbar.css'
 
 const NAV_ITEMS = [
@@ -16,7 +18,21 @@ function Navbar({ profile }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const navRef = useRef(null)
   const location = useLocation()
+  const navigate = useNavigate()
+  const toast = useToast()
+  const { user, isCloudMode, signOut } = useAuth()
   const [prevPath, setPrevPath] = useState(location.pathname)
+
+  async function handleSignOut() {
+    setMobileMenuOpen(false)
+    try {
+      await signOut()
+      toast.info('Signed out of BillVault.')
+      navigate('/')
+    } catch (err) {
+      toast.error(err?.message || 'Could not sign out.')
+    }
+  }
 
   // Close mobile navigation drawer whenever route changes
   if (location.pathname !== prevPath) {
@@ -104,18 +120,21 @@ function Navbar({ profile }) {
           </div>
           <div className="navbar-business">
             <span className="navbar-business-name">{bizName}</span>
-            <span className="navbar-business-sub">Free plan</span>
+            <span className="navbar-business-sub">
+              {isCloudMode ? user?.email || 'Cloud Sync' : 'Demo Workspace'}
+            </span>
           </div>
         </Link>
 
-        <Link
-          to="/"
+        <button
+          type="button"
+          onClick={handleSignOut}
           className="btn-icon navbar-signout-btn"
           title="Sign Out"
           aria-label="Sign out"
         >
           <LogOut size={18} aria-hidden="true" />
-        </Link>
+        </button>
       </div>
 
       {/* Mobile Navigation Dropdown Menu */}
@@ -157,13 +176,13 @@ function Navbar({ profile }) {
                 Business Profile
               </NavLink>
 
-              <NavLink
-                to="/"
-                onClick={() => setMobileMenuOpen(false)}
-                className="navbar-mobile-link"
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="navbar-mobile-link navbar-mobile-signout"
               >
                 Sign Out
-              </NavLink>
+              </button>
             </div>
           </nav>
         </>

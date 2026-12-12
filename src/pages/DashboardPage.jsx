@@ -30,8 +30,18 @@ function getTrendBadgeClass(direction) {
 
 export default function DashboardPage({ profile }) {
   const navigate = useNavigate();
-  const { invoices = [], payments = [], customers = [] } = useApp();
+  const { invoices = [], payments = [], customers = [], loadDemoData } = useApp();
   const [showAllInvoices, setShowAllInvoices] = useState(false);
+  const [seedingDemo, setSeedingDemo] = useState(false);
+
+  async function handleSeedDemo() {
+    setSeedingDemo(true);
+    try {
+      await loadDemoData();
+    } finally {
+      setSeedingDemo(false);
+    }
+  }
 
   const stats = useMemo(
     () => calculateFinancialSummary(invoices, payments),
@@ -313,10 +323,20 @@ export default function DashboardPage({ profile }) {
                 <FileText size={48} strokeWidth={1.5} />
               </div>
               <h3>No invoices yet</h3>
-              <p>Create your first invoice to see it here.</p>
-              <button className="btn btn-primary" onClick={() => navigate('/invoices/new')}>
-                Create Invoice
-              </button>
+              <p>Create your first invoice or load sample construction data to explore.</p>
+              <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                <button className="btn btn-primary" onClick={() => navigate('/invoices/new')}>
+                  Create Invoice
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={seedingDemo}
+                  onClick={handleSeedDemo}
+                >
+                  {seedingDemo ? 'Loading Sample Data...' : 'Load Sample Data'}
+                </button>
+              </div>
             </div>
           )}
         </section>

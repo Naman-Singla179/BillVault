@@ -1,5 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { getCustomers, saveCustomers } from '../../services/storage';
+import { isCloudSyncEnabled } from '../cloudSync';
 
 const initialState = {
   list: getCustomers(),
@@ -21,18 +22,24 @@ export const customerSlice = createSlice({
         ...action.payload,
       };
       state.list.unshift(newCustomer);
-      saveCustomers(state.list);
+      if (!isCloudSyncEnabled()) {
+        saveCustomers(state.list);
+      }
     },
     updateCustomer: (state, action) => {
       const { id, data } = action.payload;
       state.list = state.list.map((c) =>
         String(c.id) === String(id) ? { ...c, ...data, id } : c
       );
-      saveCustomers(state.list);
+      if (!isCloudSyncEnabled()) {
+        saveCustomers(state.list);
+      }
     },
     deleteCustomer: (state, action) => {
       state.list = state.list.filter((c) => String(c.id) !== String(action.payload));
-      saveCustomers(state.list);
+      if (!isCloudSyncEnabled()) {
+        saveCustomers(state.list);
+      }
     },
     setSearchQuery: (state, action) => {
       state.searchQuery = action.payload;

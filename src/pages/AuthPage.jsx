@@ -1,18 +1,26 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock } from 'lucide-react'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, Cloud, Eye, EyeOff, Lock } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
 import { useToast } from '../context/ToastContext'
 import './AuthPage.css'
 
 function AuthPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const toast = useToast()
+  const { user, isConfigured, isDemoMode, authLoading, signIn, signUp, enterDemoMode } = useAuth()
   const { businessProfile, setBusinessProfile } = useApp()
+
+  const fromPath = location.state?.from || '/dashboard'
 
   const [mode, setMode] = useState('signin')
   const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState({})
+  const [authError, setAuthError] = useState('')
+  const [infoNotice, setInfoNotice] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   const [form, setForm] = useState({
     businessName: '',
@@ -24,12 +32,17 @@ function AuthPage() {
   function handleModeChange(nextMode) {
     setMode(nextMode)
     setErrors({})
+    setAuthError('')
+    setInfoNotice('')
   }
 
   function handleChange(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }))
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: '' }))
+    }
+    if (authError) {
+      setAuthError('')
     }
   }
 
@@ -60,7 +73,7 @@ function AuthPage() {
     return nextErrors
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     const nextErrors = validate()
     if (Object.keys(nextErrors).length > 0) {
@@ -68,23 +81,67 @@ function AuthPage() {
       return
     }
 
-    if (mode === 'signup') {
-      setBusinessProfile({
-        ...(businessProfile || {}),
-        name: form.businessName.trim(),
-        email: form.email.trim(),
-      })
-      toast.success('Workspace created! Welcome to BillVault.')
-    } else {
-      toast.success('Signed in to BillVault workspace.')
-    }
+    setSubmitting(true)
+    setAuthError('')
+    setInfoNotice('')
 
-    navigate('/dashboard')
+    try {
+      if (mode === 'signup') {
+        const result = await signUp({
+          email: form.email.trim(),
+          password: form.password,
+          businessName: form.businessName.trim(),
+        })
+
+        if (result.requiresEmailConfirmation) {
+          const msg = 'Account created! Please check your email inbox to confirm your address, then sign in.'
+          setInfoNotice(msg)
+          toast.info(msg)
+          setMode('signin')
+          setForm((prev) => ({ ...prev, password: '', confirmPassword: '' }))
+          return
+        }
+
+        if (result.localFallback) {
+          setBusinessProfile({
+            ...(businessProfile || {}),
+            name: form.businessName.trim(),
+            email: form.email.trim(),
+          })
+          toast.success('Workspace created in local Demo Mode.')
+        } else {
+          toast.success('Workspace created! Welcome to BillVault.')
+        }
+        navigate(fromPath, { replace: true })
+      } else {
+        const result = await signIn({
+          email: form.email.trim(),
+          password: form.password,
+        })
+        if (result.localFallback) {
+          toast.success('Signed in to local Demo Workspace.')
+        } else {
+          toast.success('Signed in to BillVault workspace.')
+        }
+        navigate(fromPath, { replace: true })
+      }
+    } catch (err) {
+      const msg = err?.message || 'Authentication failed. Please try again.'
+      setAuthError(msg)
+      toast.error(msg)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   function handleDemoAccess() {
+    enterDemoMode()
     toast.success('Entered BillVault demo workspace.')
-    navigate('/dashboard')
+    navigate(fromPath, { replace: true })
+  }
+
+  if (!authLoading && user && !isDemoMode) {
+    return <Navigate to={fromPath} replace />
   }
 
   return (
@@ -119,7 +176,27 @@ function AuthPage() {
                 ? 'Access your invoices, customer ledgers, and payment tracking.'
                 : 'Set up your smart invoicing & cash-flow workspace in seconds.'}
             </p>
+            <div className={`auth-mode-pill ${isConfigured ? 'is-cloud' : 'is-local'}`}>
+              <Cloud size={13} aria-hidden="true" />
+              <span>
+                {isConfigured
+                  ? 'Cloud Sync Active (Supabase Auth & Postgres)'
+                  : 'Local Demo Mode (add Supabase keys for cloud sync)'}
+              </span>
+            </div>
           </div>
+
+          {authError && (
+            <div className="auth-banner auth-banner-error" role="alert">
+              {authError}
+            </div>
+          )}
+
+          {infoNotice && (
+            <div className="auth-banner auth-banner-info" role="status">
+              {infoNotice}
+            </div>
+          )}
 
           <div className="auth-tabs" role="tablist" aria-label="Authentication mode">
             <button
@@ -244,8 +321,20 @@ function AuthPage() {
               </div>
             )}
 
-            <button type="submit" className="btn btn-primary auth-submit-btn">
-              <span>{mode === 'signin' ? 'Sign In to Workspace' : 'Create Workspace'}</span>
+            <button
+              type="submit"
+              className="btn btn-primary auth-submit-btn"
+              disabled={submitting}
+            >
+              <span>
+                {submitting
+                  ? mode === 'signin'
+                    ? 'Signing In...'
+                    : 'Creating Account...'
+                  : mode === 'signin'
+                    ? 'Sign In to Workspace'
+                    : 'Create Workspace'}
+              </span>
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           </form>

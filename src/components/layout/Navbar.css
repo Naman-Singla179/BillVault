@@ -231,6 +231,14 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
+.navbar-mobile-signout {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
 .navbar-mobile-link:hover {
   background: var(--bg-surface-subtle);
   color: var(--brand-deep);

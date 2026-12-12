@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react'
 import CustomerList from '../components/customers/CustomerList'
 import CustomerForm from '../components/customers/CustomerForm'
+import { useApp } from '../context/AppContext'
 import { useToast } from '../context/ToastContext'
-import { getInvoices, getPayments } from '../services/storage'
 import { calculateTotalPaid, calculatePaymentStatus, calculateRemaining } from '../utils/paymentUtils'
 import { resolveInvoiceStatus } from '../utils/invoiceUtils'
 import { Users, AlertTriangle, CheckCircle2, TrendingUp, Plus } from 'lucide-react'
@@ -16,9 +16,7 @@ function CustomersPage({ customers = [], onAdd, onUpdate, onDelete }) {
   const [formOpen, setFormOpen] = useState(false)
   const [editingCustomer, setEditingCustomer] = useState(null)
   const toast = useToast()
-
-  const invoices = getInvoices()
-  const payments = getPayments()
+  const { invoices = [], payments = [] } = useApp()
 
   // Calculate overview metrics across all customers
   const metrics = useMemo(() => {

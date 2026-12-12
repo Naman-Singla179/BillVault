@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getInvoices, getPayments } from '../../services/storage'
+import { useApp } from '../../context/AppContext'
 import { calculateTotalPaid, calculatePaymentStatus, calculateRemaining } from '../../utils/paymentUtils'
 import { resolveInvoiceStatus, roundCurrency } from '../../utils/invoiceUtils'
 import Modal from '../common/Modal'
@@ -116,9 +116,7 @@ function CustomerList({ customers = [], onEdit, onDelete }) {
   const [customerToDelete, setCustomerToDelete] = useState(null)
   const navigate = useNavigate()
   const toast = useToast()
-
-  const invoices = getInvoices()
-  const payments = getPayments()
+  const { invoices = [], payments = [] } = useApp()
 
   // Calculate customer financial metrics
   const customerFinancials = useMemo(() => {

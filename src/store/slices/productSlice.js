@@ -1,5 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { getProducts, saveProducts } from '../../services/storage';
+import { isCloudSyncEnabled } from '../cloudSync';
 
 const initialState = {
   list: getProducts(),
@@ -28,7 +29,9 @@ export const productSlice = createSlice({
         sku: sku,
       };
       state.list.unshift(newItem);
-      saveProducts(state.list);
+      if (!isCloudSyncEnabled()) {
+        saveProducts(state.list);
+      }
     },
     updateProduct: (state, action) => {
       const { id, data } = action.payload;
@@ -39,11 +42,15 @@ export const productSlice = createSlice({
           ? { ...item, ...data, id: updatedSku, sku: updatedSku }
           : item
       );
-      saveProducts(state.list);
+      if (!isCloudSyncEnabled()) {
+        saveProducts(state.list);
+      }
     },
     deleteProduct: (state, action) => {
       state.list = state.list.filter((item) => String(item.id) !== String(action.payload));
-      saveProducts(state.list);
+      if (!isCloudSyncEnabled()) {
+        saveProducts(state.list);
+      }
     },
     setSearch: (state, action) => {
       state.search = action.payload;

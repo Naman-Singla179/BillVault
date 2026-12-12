@@ -1,6 +1,5 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { saveInvoices } from '../../services/storage';
 import { useApp } from '../../context/AppContext';
 import { formatInvoiceId, calculateTotalPaid, calculateRemaining } from '../../utils/paymentUtils';
 import { resolveInvoiceStatus, resolveCustomerName } from '../../utils/invoiceUtils';
@@ -30,7 +29,7 @@ const ITEMS_PER_PAGE = 10;
 export default function Invoices() {
   const navigate = useNavigate();
   const toast = useToast();
-  const { invoices = [], customers = [], payments = [] } = useApp();
+  const { invoices = [], customers = [], payments = [], addInvoice, deleteInvoice } = useApp();
 
   const [invoiceToDelete, setInvoiceToDelete] = useState(null);
 
@@ -126,8 +125,7 @@ export default function Invoices() {
       status: 'PENDING'
     };
 
-    const updated = [duplicatedInvoice, ...invoices];
-    saveInvoices(updated);
+    addInvoice(duplicatedInvoice);
     setCurrentPage(1);
     toast.success(`Invoice ${invToCopy.id} duplicated successfully as ${newId}!`);
   }
@@ -136,8 +134,7 @@ export default function Invoices() {
     if (!invoiceToDelete) return;
 
     const idToDelete = invoiceToDelete.id;
-    const updated = invoices.filter(inv => String(inv.id) !== String(idToDelete));
-    saveInvoices(updated);
+    deleteInvoice(idToDelete);
 
     const remainingFilteredCount = filteredInvoices.filter(inv => String(inv.id) !== String(idToDelete)).length;
     const newTotalPages = Math.max(1, Math.ceil(remainingFilteredCount / ITEMS_PER_PAGE));
