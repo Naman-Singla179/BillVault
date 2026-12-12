@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Cloud, Eye, EyeOff, Lock } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
 import { useToast } from '../context/ToastContext'
@@ -11,7 +11,7 @@ function AuthPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const toast = useToast()
-  const { user, isConfigured, isDemoMode, authLoading, signIn, signUp, enterDemoMode } = useAuth()
+  const { user, isDemoMode, authLoading, signIn, signUp, enterDemoMode } = useAuth()
   const { businessProfile, setBusinessProfile } = useApp()
 
   const fromPath = location.state?.from || '/dashboard'
@@ -175,14 +175,6 @@ function AuthPage() {
                 ? 'Access your invoices, customer ledgers, and payment tracking.'
                 : 'Set up your smart invoicing & cash-flow workspace in seconds.'}
             </p>
-            <div className={`auth-mode-pill ${isConfigured ? 'is-cloud' : 'is-local'}`}>
-              <Cloud size={13} aria-hidden="true" />
-              <span>
-                {isConfigured
-                  ? 'Cloud Sync Active (Supabase Auth & Postgres)'
-                  : 'Local Demo Mode (add Supabase keys for cloud sync)'}
-              </span>
-            </div>
           </div>
 
           {authError && (

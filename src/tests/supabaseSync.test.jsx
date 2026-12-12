@@ -174,7 +174,10 @@ describe('Supabase Postgres REST mappers & Auth/Cloud Sync', () => {
 
     renderFullApp('/dashboard');
     expect(await screen.findByRole('heading', { name: /sign in to billvault/i })).toBeInTheDocument();
-    expect(screen.getByText(/cloud sync active/i)).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /sign in/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /create account/i })).toBeInTheDocument();
+    expect(screen.queryByText(/cloud sync active/i)).toBeNull();
+    expect(screen.queryByText(/local demo mode/i)).toBeNull();
 
     renderFullApp('/pay?pa=cloud%40okaxis&pn=CloudBiz&am=250.00&tn=Invoice%20INV-0001');
     expect(await screen.findByText('CloudBiz')).toBeInTheDocument();
@@ -186,6 +189,7 @@ describe('Supabase Postgres REST mappers & Auth/Cloud Sync', () => {
 
     const firstRender = renderFullApp('/invoices');
     expect(await screen.findByRole('heading', { name: /sign in to billvault/i })).toBeInTheDocument();
+    expect(screen.queryByText(/local demo mode/i)).toBeNull();
     firstRender.unmount();
 
     renderFullApp('/reports');
