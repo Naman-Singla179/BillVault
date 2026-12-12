@@ -181,6 +181,17 @@ describe('Supabase Postgres REST mappers & Auth/Cloud Sync', () => {
     expect(screen.getByText('₹250.00')).toBeInTheDocument();
   });
 
+  test('redirects protected URLs like /invoices and /reports to /auth even when Supabase env vars are missing', async () => {
+    delete globalThis.__BILLVAULT_SUPABASE_CLIENT__;
+
+    const firstRender = renderFullApp('/invoices');
+    expect(await screen.findByRole('heading', { name: /sign in to billvault/i })).toBeInTheDocument();
+    firstRender.unmount();
+
+    renderFullApp('/reports');
+    expect(await screen.findByRole('heading', { name: /sign in to billvault/i })).toBeInTheDocument();
+  });
+
   test('shows error banner on failed login and confirms email notice on sign up without session', async () => {
     const user = userEvent.setup();
     globalThis.__BILLVAULT_SUPABASE_CLIENT__ = createMockSupabase({

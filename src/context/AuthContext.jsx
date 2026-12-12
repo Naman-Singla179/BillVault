@@ -32,7 +32,7 @@ export function AuthProvider({ children }) {
 
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(() => Boolean(client));
-  const [isDemoMode, setIsDemoMode] = useState(() => (client ? readDemoFlag() : true));
+  const [isDemoMode, setIsDemoMode] = useState(() => readDemoFlag());
 
   useEffect(() => {
     if (!client) {
@@ -163,7 +163,7 @@ export function AuthProvider({ children }) {
 
   const user = session?.user ?? null;
   const isCloudMode = Boolean(client && user);
-  const isAuthenticated = isCloudMode || isDemoMode || !isConfigured;
+  const isAuthenticated = isCloudMode || isDemoMode;
 
   const value = useMemo(
     () => ({
