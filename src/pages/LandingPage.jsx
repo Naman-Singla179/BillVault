@@ -10,6 +10,7 @@ import {
   FileEdit,
   Wallet,
 } from 'lucide-react'
+import billvaultLogo from '../assets/billvault_logo.jpg'
 import vaultHeroImg from '../assets/vault_hero_object.jpg'
 import upiWorkflowImg from '../assets/upi_invoice_workflow.jpg'
 import './LandingPage.css'
@@ -101,9 +102,12 @@ function LandingPage() {
       <header className="landing-header">
         <div className="landing-container landing-header-inner">
           <a href="#top" className="landing-brand">
-            <span className="landing-brand-mark" aria-hidden="true">
-              BV
-            </span>
+            <img
+              src={billvaultLogo}
+              alt=""
+              aria-hidden="true"
+              className="landing-brand-mark"
+            />
             <span className="landing-brand-name">BillVault</span>
           </a>
         </div>
@@ -239,12 +243,12 @@ function LandingPage() {
       <footer className="landing-footer">
         <div className="landing-container landing-footer-inner">
           <div className="landing-footer-brand">
-            <span
-              className="landing-brand-mark landing-brand-mark-sm"
+            <img
+              src={billvaultLogo}
+              alt=""
               aria-hidden="true"
-            >
-              BV
-            </span>
+              className="landing-brand-mark landing-brand-mark-sm"
+            />
             <span>BillVault</span>
           </div>
           <p className="landing-footer-note">

@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Cloud, Eye, EyeOff, Lock } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
 import { useToast } from '../context/ToastContext'
+import billvaultLogo from '../assets/billvault_logo.jpg'
 import './AuthPage.css'
 
 function AuthPage() {
@@ -154,9 +155,7 @@ function AuthPage() {
           </Link>
 
           <Link to="/" className="auth-brand" aria-label="BillVault Home">
-            <span className="auth-brand-mark" aria-hidden="true">
-              BV
-            </span>
+            <img src={billvaultLogo} alt="" aria-hidden="true" className="auth-brand-mark" />
             <span className="auth-brand-name">BillVault</span>
           </Link>
         </div>

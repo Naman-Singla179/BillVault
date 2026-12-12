@@ -3,6 +3,7 @@ import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom'
 import { LogOut, Menu, X } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
+import billvaultLogo from '../../assets/billvault_logo.jpg'
 import './Navbar.css'
 
 const NAV_ITEMS = [
@@ -87,7 +88,7 @@ function Navbar({ profile }) {
 
         <Link to="/dashboard" className="navbar-brand-link">
           <div className="navbar-brand">
-            <span className="navbar-brand-mark">BV</span>
+            <img src={billvaultLogo} alt="" aria-hidden="true" className="navbar-brand-mark" />
             <span className="navbar-brand-name">BillVault</span>
           </div>
         </Link>

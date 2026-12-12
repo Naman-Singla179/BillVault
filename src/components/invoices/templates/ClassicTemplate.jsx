@@ -1,4 +1,5 @@
 import UpiQrCode from '../../payment/UpiQrCode';
+import billvaultLogo from '../../../assets/billvault_logo.jpg';
 
 /**
  * Classic Formal invoice template with traditional ledger borders.
@@ -11,7 +12,7 @@ function ClassicTemplate({ view }) {
       <header className="invoice-preview-header invoice-classic-header">
         <div>
           <div className="invoice-preview-brand">
-            <span className="invoice-preview-brand-mark">BV</span>
+            <img src={billvaultLogo} alt="" aria-hidden="true" className="invoice-preview-brand-mark" />
             <span>BillVault</span>
           </div>
         </div>

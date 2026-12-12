@@ -1,4 +1,5 @@
 import UpiQrCode from '../../payment/UpiQrCode';
+import billvaultLogo from '../../../assets/billvault_logo.jpg';
 
 /**
  * Modern Executive invoice template with gold accent band and highlighted summary.
@@ -13,7 +14,7 @@ function ModernTemplate({ view }) {
       <header className="invoice-modern-header">
         <div className="invoice-modern-brand-block">
           <div className="invoice-preview-brand">
-            <span className="invoice-preview-brand-mark">BV</span>
+            <img src={billvaultLogo} alt="" aria-hidden="true" className="invoice-preview-brand-mark" />
             <span>BillVault</span>
           </div>
         </div>
