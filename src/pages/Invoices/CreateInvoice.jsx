@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useToast } from '../../context/ToastContext';
 import { useApp } from '../../context/AppContext';
-import { calculateInvoiceTotals } from '../../utils/invoiceUtils';
+import { calculateInvoiceTotals, handleNumericFocus, normalizeNumericInput } from '../../utils/invoiceUtils';
 import { useSelector } from 'react-redux';
 import { selectProducts } from '../../store/slices/productSlice';
 
@@ -31,6 +31,21 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
         return {
           ...foundInvoice,
           customerId: foundInvoice.customerName || matchedCust?.name || String(foundInvoice.customerId || ''),
+          tax: Number(foundInvoice.tax) > 0 ? normalizeNumericInput(String(foundInvoice.tax)) : '',
+          discount: Number(foundInvoice.discount) > 0 ? normalizeNumericInput(String(foundInvoice.discount)) : '',
+          items: Array.isArray(foundInvoice.items)
+            ? foundInvoice.items.map((item) => ({
+                ...item,
+                quantity:
+                  item.quantity === undefined || item.quantity === null
+                    ? ''
+                    : normalizeNumericInput(String(item.quantity)),
+                price:
+                  item.price === undefined || item.price === null
+                    ? ''
+                    : normalizeNumericInput(String(item.price)),
+              }))
+            : [{ id: Date.now(), description: '', quantity: 1, price: '' }],
         };
       }
     }
@@ -61,10 +76,10 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
       customerAddress: matchedPrefill?.address || '',
       date: today,
       dueDate: '',
-      items: [{ id: Date.now(), description: '', quantity: 1, price: 0 }],
+      items: [{ id: Date.now(), description: '', quantity: 1, price: '' }],
       subtotal: 0,
-      tax: 0,
-      discount: 0,
+      tax: '',
+      discount: '',
       total: 0,
       status: 'PENDING'
     };
@@ -104,7 +119,7 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
 
   const handleItemChange = (index, field, value) => {
     const newItems = [...invoice.items];
-    newItems[index][field] = value;
+    newItems[index] = { ...newItems[index], [field]: value };
     setInvoice({ ...invoice, items: newItems });
 
     const itemId = newItems[index].id;
@@ -128,19 +143,28 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
 
     const newItems = [...invoice.items];
     const itemId = newItems[index].id;
+    const catalogPrice =
+      product.price !== undefined && product.price !== null && product.price !== ''
+        ? normalizeNumericInput(String(product.price))
+        : '';
+    const hasCatalogGst = product.gst !== undefined && product.gst !== null;
+    const catalogGst = hasCatalogGst
+      ? (Number(product.gst) === 0 ? '' : Number(product.gst))
+      : invoice.tax;
+
     newItems[index] = {
       ...newItems[index],
       productId: product.id,
       description: product.name,
-      price: product.price,
+      price: catalogPrice,
       hsnSac: product.hsnSac || newItems[index].hsnSac || '',
-      gst: product.gst !== undefined && product.gst !== null ? Number(product.gst) : newItems[index].gst,
+      gst: hasCatalogGst ? Number(product.gst) : newItems[index].gst,
     };
 
     setInvoice({
       ...invoice,
       items: newItems,
-      tax: product.gst !== undefined && product.gst !== null ? Number(product.gst) : invoice.tax
+      tax: catalogGst
     });
 
     if (itemErrors[itemId]) {
@@ -159,9 +183,16 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
   };
 
   const addItemRow = () => {
+    const maxExistingId = invoice.items.reduce(
+      (maxId, item) => Math.max(maxId, Number(item.id) || 0),
+      0
+    );
     setInvoice({
       ...invoice,
-      items: [...invoice.items, { id: Date.now(), description: '', quantity: 1, price: 0 }]
+      items: [
+        ...invoice.items,
+        { id: Math.max(Date.now(), maxExistingId + 1), description: '', quantity: 1, price: '' }
+      ]
     });
     if (errors.itemsGeneral) {
       setErrors(prev => ({ ...prev, itemsGeneral: '' }));
@@ -308,8 +339,14 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
     const matchedCustomer = customerList.find(
       c => String(c.id) === String(invoice.customerId) || c.name.toLowerCase() === String(invoice.customerId).trim().toLowerCase()
     );
+    const sanitizedItems = invoice.items.map((item) => ({
+      ...item,
+      quantity: Number(item.quantity) || 0,
+      price: Number(item.price) || 0,
+    }));
     const invoiceToSave = {
       ...invoice,
+      items: sanitizedItems,
       customerName: matchedCustomer?.name || String(invoice.customerId || '').trim(),
       subtotal: computedTotals.subtotal,
       tax: computedTotals.taxRate,
@@ -540,12 +577,14 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
                 {index === 0 && <label>Quantity <span className="required">*</span></label>}
                 <input
                   type="number" 
+                  aria-label="Quantity"
                   className={itemErr.quantity ? 'input-error' : ''}
                   min="1" 
                   step="1"
                   placeholder="Qty" 
                   value={item.quantity}
-                  onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
+                  onFocus={handleNumericFocus}
+                  onChange={(e) => handleItemChange(index, 'quantity', normalizeNumericInput(e.target.value))}
                 />
                 {itemErr.quantity && <span className="field-error">{itemErr.quantity}</span>}
               </div>
@@ -553,12 +592,14 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
                 {index === 0 && <label>Price (₹) <span className="required">*</span></label>}
                 <input
                   type="number" 
+                  aria-label="Price"
                   className={itemErr.price ? 'input-error' : ''}
                   min="0" 
                   step="0.01"
-                  placeholder="Price" 
+                  placeholder="0.00" 
                   value={item.price}
-                  onChange={(e) => handleItemChange(index, 'price', e.target.value)}
+                  onFocus={handleNumericFocus}
+                  onChange={(e) => handleItemChange(index, 'price', normalizeNumericInput(e.target.value))}
                 />
                 {itemErr.price && <span className="field-error">{itemErr.price}</span>}
               </div>
@@ -595,16 +636,19 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
               <span style={{ fontSize: '20px', color: '#4a6274', marginTop: '18px', fontWeight: 'bold' }}>+</span>
 
               <div className="form-field" style={{ marginBottom: 0, width: '130px' }}>
-                <label>Tax (%)</label>
+                <label htmlFor="invoice-tax">Tax (%)</label>
                 <input 
+                  id="invoice-tax"
                   type="number" 
                   className={errors.tax ? 'input-error' : ''}
                   min="0" 
                   max="100"
                   step="0.5"
+                  placeholder="0"
                   value={invoice.tax} 
+                  onFocus={handleNumericFocus}
                   onChange={e => {
-                    setInvoice({ ...invoice, tax: e.target.value });
+                    setInvoice({ ...invoice, tax: normalizeNumericInput(e.target.value) });
                     if (errors.tax) setErrors(prev => ({ ...prev, tax: '' }));
                   }} 
                 />
@@ -614,15 +658,18 @@ export default function CreateInvoice({ customers = [], onAddCustomer }) {
               <span style={{ fontSize: '20px', color: '#4a6274', marginTop: '18px', fontWeight: 'bold' }}>-</span>
 
               <div className="form-field" style={{ marginBottom: 0, width: '130px' }}>
-                <label>Discount (₹)</label>
+                <label htmlFor="invoice-discount">Discount (₹)</label>
                 <input 
+                  id="invoice-discount"
                   type="number" 
                   className={errors.discount ? 'input-error' : ''}
                   min="0" 
                   step="0.01"
+                  placeholder="0"
                   value={invoice.discount} 
+                  onFocus={handleNumericFocus}
                   onChange={e => {
-                    setInvoice({ ...invoice, discount: e.target.value });
+                    setInvoice({ ...invoice, discount: normalizeNumericInput(e.target.value) });
                     if (errors.discount) setErrors(prev => ({ ...prev, discount: '' }));
                   }} 
                 />

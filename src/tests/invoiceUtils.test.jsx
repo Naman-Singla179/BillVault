@@ -7,6 +7,7 @@ import {
   calculateTopCustomers,
   resolveInvoiceStatus,
   formatINR,
+  normalizeNumericInput,
 } from '../utils/invoiceUtils';
 import {
   calculateTotalPaid,
@@ -136,5 +137,17 @@ describe('invoiceUtils financial calculations', () => {
     expect(parsed.getFullYear()).toBe(2026);
     expect(parsed.getMonth()).toBe(11);
     expect(parsed.getDate()).toBe(8);
+  });
+
+  test('normalizeNumericInput strips leading zeros cleanly without breaking empty strings or decimals', () => {
+    expect(normalizeNumericInput('')).toBe('');
+    expect(normalizeNumericInput('0')).toBe('0');
+    expect(normalizeNumericInput('05')).toBe('5');
+    expect(normalizeNumericInput('052')).toBe('52');
+    expect(normalizeNumericInput('00')).toBe('0');
+    expect(normalizeNumericInput('00.5')).toBe('0.5');
+    expect(normalizeNumericInput('0.5')).toBe('0.5');
+    expect(normalizeNumericInput('-052')).toBe('-52');
+    expect(normalizeNumericInput(null)).toBe('');
   });
 });

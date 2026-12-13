@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { X } from 'lucide-react'
+import { handleNumericFocus, normalizeNumericInput } from '../../utils/invoiceUtils'
 
 const GST_RATES = [0, 5, 12, 18, 28]
 
@@ -295,8 +296,9 @@ function ProductFormModal({
                 aria-invalid={errors.price ? 'true' : 'false'}
                 aria-describedby={errors.price ? 'form-price-error' : undefined}
                 value={form.price}
+                onFocus={handleNumericFocus}
                 onChange={(e) => {
-                  setForm({ ...form, price: e.target.value })
+                  setForm({ ...form, price: normalizeNumericInput(e.target.value) })
                   if (errors.price) setErrors({ ...errors, price: '' })
                 }}
                 placeholder="0.00"
@@ -343,8 +345,9 @@ function ProductFormModal({
                   aria-invalid={errors.stock ? 'true' : 'false'}
                   aria-describedby={errors.stock ? 'form-stock-error' : undefined}
                   value={form.stock}
+                  onFocus={handleNumericFocus}
                   onChange={(e) => {
-                    setForm({ ...form, stock: e.target.value })
+                    setForm({ ...form, stock: normalizeNumericInput(e.target.value) })
                     if (errors.stock) setErrors({ ...errors, stock: '' })
                   }}
                   placeholder="e.g. 50"

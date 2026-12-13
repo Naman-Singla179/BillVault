@@ -397,3 +397,24 @@ export function calculateTopCustomers(invoices = [], payments = [], customers = 
   }
   return ranked;
 }
+
+/**
+ * Strips redundant leading zeros (e.g. "052" -> "52", "00" -> "0")
+ * while keeping empty strings and decimal inputs ("0.5", ".5") intact.
+ */
+export function normalizeNumericInput(raw) {
+  if (raw === null || raw === undefined) return '';
+  const value = String(raw);
+  if (value === '') return '';
+  return value.replace(/^(-?)0+(?=\d)/, '$1');
+}
+
+/**
+ * Selects a standalone "0" on focus so typing replaces it instead of appending.
+ */
+export function handleNumericFocus(e) {
+  const target = e?.target;
+  if (target && String(target.value) === '0' && typeof target.select === 'function') {
+    target.select();
+  }
+}
