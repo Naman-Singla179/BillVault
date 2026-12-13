@@ -1,5 +1,9 @@
 # BillVault
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-billvault--in.vercel.app-0d9488?style=for-the-badge&logo=vercel&logoColor=white)](https://billvault-in.vercel.app)
+
+**Live Demo:** [https://billvault-in.vercel.app](https://billvault-in.vercel.app)
+
 BillVault is a client-side billing, invoicing, inventory, customer ledger, and payment tracking web application built with **React 19**, **Vite**, **Redux Toolkit**, **Supabase (Auth + PostgreSQL REST API)**, and **Browser `localStorage` (Demo Mode)**.
 
 It enables freelancers, contractors, and small businesses to sign in with Supabase Auth to sync data across browsers/devices (or explore offline in **Demo Workspace**), generate GST-ready invoices with print/PDF previews, share clickable web payment links (`/pay`) with scannable UPI QR codes, and monitor collections, outstanding balances, and KPIs.
