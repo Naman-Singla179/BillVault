@@ -225,7 +225,7 @@ function LandingPage() {
                         >
                           <Icon size={20} />
                         </div>
-                        <div>
+                        <div className="landing-workflow-step-body">
                           <h3>{step.title}</h3>
                           <p>{step.description}</p>
                         </div>
@@ -241,18 +241,23 @@ function LandingPage() {
 
       {/* Minimal Footer */}
       <footer className="landing-footer">
-        <div className="landing-container landing-footer-inner">
-          <div className="landing-footer-brand">
-            <img
-              src={billvaultLogo}
-              alt=""
-              aria-hidden="true"
-              className="landing-brand-mark landing-brand-mark-sm"
-            />
-            <span>BillVault</span>
+        <div className="landing-container">
+          <div className="landing-footer-inner">
+            <div className="landing-footer-brand">
+              <img
+                src={billvaultLogo}
+                alt=""
+                aria-hidden="true"
+                className="landing-brand-mark landing-brand-mark-sm"
+              />
+              <span>BillVault</span>
+            </div>
+            <p className="landing-footer-note">
+              Simple, local-first business billing and cash-flow management.
+            </p>
           </div>
-          <p className="landing-footer-note">
-            Simple, local-first business billing and cash-flow management.
+          <p className="landing-footer-copyright">
+            &copy; {new Date().getFullYear()} BillVault. All rights reserved.
           </p>
         </div>
       </footer>
