@@ -232,7 +232,11 @@ export default function DashboardPage({ profile }) {
                         </span>
                         <button
                           className="action-btn-sm"
-                          onClick={() => navigate('/payments', { state: { invoiceId: inv.id, amount: remaining } })}
+                          onClick={() =>
+                            navigate(`/payments?invoiceId=${encodeURIComponent(inv.id)}`, {
+                              state: { invoiceId: inv.id, amount: remaining },
+                            })
+                          }
                         >
                           Collect
                         </button>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useLocation, Link } from "react-router-dom";
+import { useLocation, useSearchParams, Link } from "react-router-dom";
 import { formatInvoiceId, calculateTotalPaid, calculateRemaining, resolveInvoiceCustomer } from "../../utils/paymentUtils";
 import { formatMoney } from "../../utils/shareUtils";
 import { getInvoices } from "../../services/storage";
@@ -9,15 +9,60 @@ import { useToast } from "../../context/ToastContext";
 import UpiQrCode from "./UpiQrCode";
 import SharePaymentRequest from "./SharePaymentRequest";
 
-function PaymentForm({ onPaymentAdded }) {
+function pickFirstNonEmpty(...values) {
+  for (const value of values) {
+    if (value !== undefined && value !== null) {
+      const str = String(value).trim();
+      if (str) return str;
+    }
+  }
+  return "";
+}
+
+function matchesInvoiceTarget(invoice, target) {
+  if (!invoice || !target) return false;
+  const targetStr = String(target).trim();
+  if (!targetStr) return false;
+  if (String(invoice.id) === targetStr) return true;
+  if (invoice.invoiceNumber && String(invoice.invoiceNumber).trim() === targetStr) {
+    return true;
+  }
+  if (formatInvoiceId(invoice.id) === targetStr) return true;
+  return false;
+}
+
+function PaymentForm({ onPaymentAdded, initialInvoiceId, selectedInvoiceId }) {
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const toast = useToast();
   const { isCloudMode } = useAuth();
   const { invoices: allInvoices, customers, payments, addPayment } = useApp();
 
-  const prefillInvoiceId = location.state?.invoiceId || "";
+  const queryInvoiceId = pickFirstNonEmpty(
+    searchParams.get("invoiceId"),
+    searchParams.get("id"),
+    searchParams.get("invoice")
+  );
+  const stateInvoiceId = pickFirstNonEmpty(
+    location.state?.invoiceId,
+    location.state?.invoice
+  );
+  const prefillInvoiceId = pickFirstNonEmpty(
+    selectedInvoiceId,
+    initialInvoiceId,
+    queryInvoiceId,
+    stateInvoiceId
+  );
   const rawPrefillAmount = location.state?.amount;
+  const rawAmountKey =
+    rawPrefillAmount === undefined || rawPrefillAmount === null
+      ? ""
+      : String(rawPrefillAmount);
+  const prefillRequestKey = prefillInvoiceId
+    ? `${prefillInvoiceId}::${rawAmountKey}::${location.key || ""}`
+    : "";
 
+  const [prevPrefillKey, setPrevPrefillKey] = useState(prefillRequestKey);
   const [selectedInput, setSelectedInput] = useState("");
   const [selectedTouched, setSelectedTouched] = useState(false);
   const [amountInput, setAmountInput] = useState("");
@@ -27,28 +72,44 @@ function PaymentForm({ onPaymentAdded }) {
   const [date, setDate] = useState("");
   const [error, setError] = useState("");
 
-  // Warn once if the prefilled invoice id doesn't exist in EITHER context or storage.
-  const warnedMissingRef = useRef(false);
-  useEffect(() => {
-    if (!prefillInvoiceId || prefillConsumed || warnedMissingRef.current) return;
+  if (prefillRequestKey !== prevPrefillKey) {
+    setPrevPrefillKey(prefillRequestKey);
+    setSelectedInput("");
+    setSelectedTouched(false);
+    setAmountInput("");
+    setAmountTouched(false);
+    setPrefillConsumed(false);
+    setError("");
+  }
 
-    const inContext = allInvoices.some(
-      (inv) => String(inv.id) === String(prefillInvoiceId)
+  // Warn once per prefill target if the prefilled invoice id doesn't exist in EITHER context or storage.
+  const warnedMissingKeyRef = useRef("");
+  useEffect(() => {
+    if (
+      !prefillInvoiceId ||
+      prefillConsumed ||
+      warnedMissingKeyRef.current === prefillRequestKey
+    ) {
+      return;
+    }
+
+    const inContext = allInvoices.some((inv) =>
+      matchesInvoiceTarget(inv, prefillInvoiceId)
     );
-    const inStorage = !isCloudMode && getInvoices().some(
-      (inv) => String(inv.id) === String(prefillInvoiceId)
-    );
+    const inStorage =
+      !isCloudMode &&
+      getInvoices().some((inv) => matchesInvoiceTarget(inv, prefillInvoiceId));
 
     if (!inContext && !inStorage) {
-      warnedMissingRef.current = true;
+      warnedMissingKeyRef.current = prefillRequestKey;
       toast.info("That invoice couldn't be found.");
     }
-  }, [prefillInvoiceId, prefillConsumed, allInvoices, isCloudMode, toast]);
+  }, [prefillInvoiceId, prefillRequestKey, prefillConsumed, allInvoices, isCloudMode, toast]);
 
   // Derive route prefill selection on every render until edited or consumed.
   const prefillInvoice =
     !prefillConsumed && prefillInvoiceId
-      ? allInvoices.find((inv) => String(inv.id) === String(prefillInvoiceId))
+      ? allInvoices.find((inv) => matchesInvoiceTarget(inv, prefillInvoiceId))
       : null;
 
   const prefillPaid = prefillInvoice
@@ -78,8 +139,8 @@ function PaymentForm({ onPaymentAdded }) {
   if (currentInvoice && invoiceRemaining > 0) {
     const isRoutePrefill =
       !prefillConsumed &&
-      Boolean(prefillInvoiceId) &&
-      String(currentInvoice.id) === String(prefillInvoiceId);
+      Boolean(prefillInvoice) &&
+      String(currentInvoice.id) === String(prefillInvoice.id);
     const passedAmount = Number(rawPrefillAmount);
     const hasValidPassedAmount =
       isRoutePrefill &&

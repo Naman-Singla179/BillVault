@@ -12,6 +12,12 @@ function Payments() {
   const { payments: rawPayments, invoices, customers } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const initialInvoiceId =
+    searchParams.get('invoiceId') ||
+    searchParams.get('id') ||
+    searchParams.get('invoice') ||
+    '';
+
   const tabParam = (searchParams.get('tab') || '').toLowerCase();
   const activeTab =
     tabParam === 'transactions'
@@ -81,7 +87,7 @@ function Payments() {
         <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
           <PaymentKpis payments={rawPayments} invoices={invoices} />
 
-          <PaymentForm />
+          <PaymentForm initialInvoiceId={initialInvoiceId} />
 
           <PaymentMethodChart />
 

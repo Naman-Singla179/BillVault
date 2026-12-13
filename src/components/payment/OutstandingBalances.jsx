@@ -235,7 +235,7 @@ function OutstandingBalances({ today }) {
                           type="button"
                           className="btn btn-primary payment-btn-sm"
                           onClick={() =>
-                            navigate('/payments', {
+                            navigate(`/payments?invoiceId=${encodeURIComponent(row.invoiceId)}`, {
                               state: {
                                 invoiceId: row.invoiceId,
                                 amount: row.remaining,

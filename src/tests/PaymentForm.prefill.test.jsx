@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { screen, waitFor, act } from '@testing-library/react';
+import { screen, waitFor, act, cleanup } from '@testing-library/react';
 import PaymentForm from '../components/payment/PaymentForm';
 import { renderWithProviders, seedStorage, userEvent } from './testUtils';
 import { KEYS, STORAGE_EVENT } from '../services/storage';
@@ -303,5 +303,76 @@ describe('PaymentForm prefill behaviour', () => {
     expect(getInvoiceSelect()).toHaveValue('');
     expect(getAmountInput()).toHaveValue(null);
     expect(screen.queryByText("That invoice couldn't be found.")).toBeNull();
+  });
+
+  test('selects the clicked invoice from ?invoiceId= query param (not the first invoice) and autofills remaining balance', async () => {
+    seedStorage({
+      customers: [CUSTOMER],
+      invoices: [INVOICE_UNPAID, INVOICE_SECOND],
+      payments: [
+        {
+          id: 'PAY-2',
+          invoiceId: 'INV-0002',
+          amount: 100,
+          method: 'Cash',
+          date: '2026-11-01',
+        },
+      ],
+    });
+
+    renderWithProviders(<PaymentForm />, {
+      route: '/payments?invoiceId=INV-0002',
+    });
+
+    await flushMicrotasks();
+
+    expect(getInvoiceSelect()).toHaveValue('INV-0002');
+    expect(getAmountInput()).toHaveValue(650);
+    expect(screen.queryByText("That invoice couldn't be found.")).toBeNull();
+  });
+
+  test('supports ?id=, ?invoice= matching invoiceNumber, and updating initialInvoiceId prop', async () => {
+    const numberedInvoice = {
+      id: 'uuid-99',
+      invoiceNumber: 'BV-2026-99',
+      customerId: 'C-1',
+      total: 900,
+      dueDate: '2026-12-31',
+      status: 'PENDING',
+    };
+    seedStorage({
+      customers: [CUSTOMER],
+      invoices: [INVOICE_UNPAID, INVOICE_SECOND, numberedInvoice],
+      payments: [],
+    });
+
+    renderWithProviders(<PaymentForm />, {
+      route: '/payments?id=INV-0002',
+    });
+    await flushMicrotasks();
+    expect(getInvoiceSelect()).toHaveValue('INV-0002');
+    expect(getAmountInput()).toHaveValue(750);
+
+    cleanup();
+    renderWithProviders(<PaymentForm />, {
+      route: '/payments?invoice=BV-2026-99',
+    });
+    await flushMicrotasks();
+    expect(getInvoiceSelect()).toHaveValue('uuid-99');
+    expect(getAmountInput()).toHaveValue(900);
+
+    cleanup();
+    const { rerender } = renderWithProviders(
+      <PaymentForm initialInvoiceId="INV-0002" />,
+      { route: '/payments' }
+    );
+    await flushMicrotasks();
+    expect(getInvoiceSelect()).toHaveValue('INV-0002');
+    expect(getAmountInput()).toHaveValue(750);
+
+    rerender(<PaymentForm initialInvoiceId="INV-0001" />);
+    await flushMicrotasks();
+    expect(getInvoiceSelect()).toHaveValue('INV-0001');
+    expect(getAmountInput()).toHaveValue(1500);
   });
 });

@@ -119,4 +119,23 @@ describe('Payments page tabs, KPIs, and route prefill preservation', () => {
     expect(screen.getByRole('tab', { name: 'Transactions' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText(/Showing 1 to 6 of 6 payments/i)).toBeInTheDocument();
   });
+
+  test('navigating to /payments?invoiceId=INV-0002 selects the second invoice and autofills its remaining balance', () => {
+    seedDirect({
+      customers: [{ id: 'C-1', name: 'Acme Builders' }],
+      invoices: [
+        { id: 'INV-0001', customerId: 'C-1', date: '2026-12-01', dueDate: '2099-12-31', total: 1000, status: 'PENDING' },
+        { id: 'INV-0002', customerId: 'C-1', date: '2026-12-02', dueDate: '2099-12-31', total: 800, status: 'PARTIALLY PAID' },
+      ],
+      payments: [
+        { id: 'PAY-2', invoiceId: 'INV-0002', date: '2026-12-03', method: 'UPI', amount: 200 },
+      ],
+    });
+
+    renderWithProviders(<Payments />, { route: '/payments?invoiceId=INV-0002' });
+
+    expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getAllByRole('combobox')[0]).toHaveValue('INV-0002');
+    expect(screen.getByPlaceholderText('Enter amount')).toHaveValue(600);
+  });
 });

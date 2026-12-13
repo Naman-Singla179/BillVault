@@ -379,7 +379,9 @@ export default function Invoices() {
                               title="Record Payment"
                               onClick={() => {
                                 const remaining = calculateRemaining(inv.total, calculateTotalPaid(payments, inv.id));
-                                navigate('/payments', { state: { invoiceId: inv.id, amount: remaining } });
+                                navigate(`/payments?invoiceId=${encodeURIComponent(inv.id)}`, {
+                                  state: { invoiceId: inv.id, amount: remaining },
+                                });
                               }}
                             >
                               Pay
