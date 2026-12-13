@@ -51,115 +51,6 @@
 }
 
 /* =========================================================
-   1. Summary Metrics Overview Grid
-   ========================================================= */
-
-.product-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.product-stat-card {
-  padding: 18px 20px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  box-shadow: var(--shadow-card);
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-  user-select: none;
-}
-
-.product-stat-card:hover {
-  background: var(--bg-surface);
-  border-color: var(--brand-tint-border);
-  box-shadow: 0 6px 18px rgba(19, 84, 122, 0.09);
-}
-
-.product-stat-card:focus-visible {
-  outline: 2px solid var(--brand-deep);
-  outline-offset: 2px;
-}
-
-.stat-icon-wrap {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.icon-total {
-  background-image: var(--brand-gradient-soft);
-  color: var(--brand-deep);
-}
-
-.icon-low {
-  background: var(--warning-bg);
-  color: var(--warning-color);
-}
-
-.icon-out {
-  background: var(--danger-bg);
-  color: var(--danger-color);
-}
-
-.icon-value {
-  background: var(--success-bg);
-  color: var(--success-color);
-}
-
-.stat-content {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.stat-label {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-secondary);
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-
-.stat-value {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--text-primary);
-  line-height: 1.2;
-}
-
-.stat-sub {
-  font-size: 11px;
-  color: var(--text-muted);
-  margin-top: 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.text-warning {
-  color: var(--warning-color);
-}
-
-.text-danger {
-  color: var(--danger-color);
-}
-
-.text-success {
-  color: var(--success-color);
-}
-
-/* =========================================================
    2. Filters and Search Bar Container
    ========================================================= */
 
@@ -846,10 +737,6 @@
    ========================================================= */
 
 @media (max-width: 1024px) {
-  .product-stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .product-cards-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -927,10 +814,6 @@
 }
 
 @media (max-width: 640px) {
-  .product-stats-grid {
-    grid-template-columns: 1fr;
-  }
-
   .product-filters-bottom {
     flex-direction: column;
     align-items: stretch;

@@ -4,7 +4,7 @@ import CustomerForm from '../components/customers/CustomerForm'
 import { useApp } from '../context/AppContext'
 import { useToast } from '../context/ToastContext'
 import { calculateTotalPaid, calculatePaymentStatus, calculateRemaining } from '../utils/paymentUtils'
-import { resolveInvoiceStatus } from '../utils/invoiceUtils'
+import { resolveInvoiceStatus, roundCurrency } from '../utils/invoiceUtils'
 import { Users, AlertTriangle, CheckCircle2, TrendingUp, Plus } from 'lucide-react'
 
 function formatINR(amount) {
@@ -23,10 +23,15 @@ function CustomersPage({ customers = [], onAdd, onUpdate, onDelete }) {
     let totalOutstanding = 0
     let overdueCustomerCount = 0
     let activeCustomerCount = 0
+    let settledCustomerCount = 0
 
     customers.forEach((c) => {
+      const custName = String(c.name || '').trim().toLowerCase()
       const custInvoices = invoices.filter((i) => {
-        const matches = String(i.customerId) === String(c.id) || i.customerId === c.name
+        const invCust = String(i.customerId || '').trim()
+        const matches =
+          invCust === String(c.id) ||
+          (custName && invCust.toLowerCase() === custName)
         const st = resolveInvoiceStatus(i, payments)
         return matches && st !== 'DRAFT' && st !== 'CANCELLED'
       })
@@ -38,15 +43,16 @@ function CustomersPage({ customers = [], onAdd, onUpdate, onDelete }) {
       custInvoices.forEach((inv) => {
         const invTotal = Number(inv.total) || 0
         const invPaid = calculateTotalPaid(payments, inv.id)
-        custOutstanding += calculateRemaining(invTotal, invPaid)
+        custOutstanding = roundCurrency(custOutstanding + calculateRemaining(invTotal, invPaid))
 
         if (calculatePaymentStatus(inv, invPaid) === 'OVERDUE') {
           hasOverdue = true
         }
       })
 
-      totalOutstanding += custOutstanding
+      totalOutstanding = roundCurrency(totalOutstanding + custOutstanding)
       if (hasOverdue) overdueCustomerCount++
+      if (custOutstanding <= 0) settledCustomerCount++
     })
 
     return {
@@ -54,6 +60,7 @@ function CustomersPage({ customers = [], onAdd, onUpdate, onDelete }) {
       activeCustomerCount,
       totalOutstanding,
       overdueCustomerCount,
+      settledCustomerCount,
     }
   }, [customers, invoices, payments])
 
@@ -143,7 +150,7 @@ function CustomersPage({ customers = [], onAdd, onUpdate, onDelete }) {
           <div className="stat-content">
             <span className="stat-label">Settled Clients</span>
             <div className="stat-value text-success">
-              {metrics.totalCustomers - metrics.overdueCustomerCount}
+              {metrics.settledCustomerCount}
             </div>
             <span className="stat-sub">Good payment standing</span>
           </div>
