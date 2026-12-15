@@ -215,23 +215,27 @@ export default function DashboardPage({ profile }) {
               <div className="due-soon-items">
                 {dueSoonInvoices.map((inv) => {
                   const days = getDaysUntilDue(inv.dueDate);
-                  const daysText = days === 0 ? 'Due today!' : `Due in ${days} days`;
+                  const daysText =
+                    days === 0
+                      ? 'Due today!'
+                      : `Due in ${days} ${days === 1 ? 'day' : 'days'}`;
                   const remaining = calculateRemaining(inv.total, calculateTotalPaid(payments, inv.id));
 
                   return (
                     <div key={inv.id} className="due-soon-row">
-                      <div>
+                      <div className="due-soon-row-meta">
                         <strong>{resolveCustomerName(inv.customerId, customers, inv.customerName)}</strong>
                         <span className="due-soon-days-tag">
                           ({formatInvoiceId(inv.id)}) • {daysText}
                         </span>
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ fontWeight: 700, color: '#13547a' }}>
+                      <div className="due-soon-row-actions">
+                        <span className="due-soon-amount">
                           ₹{remaining.toFixed(2)}
                         </span>
                         <button
-                          className="action-btn-sm"
+                          type="button"
+                          className="action-btn-sm due-soon-collect-btn"
                           onClick={() =>
                             navigate(`/payments?invoiceId=${encodeURIComponent(inv.id)}`, {
                               state: { invoiceId: inv.id, amount: remaining },

@@ -208,6 +208,40 @@ textarea:focus-visible,
   color: var(--brand-deep);
 }
 
+.action-btn-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  border-radius: 5px;
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.action-btn-sm:hover {
+  background: var(--bg-surface-subtle);
+  border-color: var(--brand-deep);
+  color: var(--brand-deep);
+}
+
+.action-btn-danger {
+  color: var(--danger-color);
+  border-color: rgba(201, 52, 59, 0.35);
+}
+
+.action-btn-danger:hover {
+  background: var(--danger-bg);
+  border-color: var(--danger-color);
+  color: var(--danger-color);
+}
+
 .form-field {
   display: flex;
   flex-direction: column;

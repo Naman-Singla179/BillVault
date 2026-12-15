@@ -236,34 +236,6 @@
   flex-wrap: wrap;
 }
 
-.action-btn-sm {
-  padding: 5px 9px;
-  font-size: 12px;
-  border-radius: 4px;
-  cursor: pointer;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  transition: all 0.2s ease;
-}
-
-.action-btn-sm:hover {
-  background: var(--bg-surface-subtle);
-  border-color: var(--brand-deep);
-  color: var(--brand-deep);
-}
-
-.action-btn-danger {
-  color: var(--danger-color);
-  border-color: rgba(201, 52, 59, 0.35);
-}
-
-.action-btn-danger:hover {
-  background: var(--danger-bg);
-  border-color: var(--danger-color);
-  color: var(--danger-color);
-}
-
 .invoices-empty {
   padding: 48px 24px;
   text-align: center;
